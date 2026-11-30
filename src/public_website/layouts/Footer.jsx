@@ -16,7 +16,9 @@ const footerLinks = {
         { label: "Apply for Support", path: "/apply" },
         { label: "Track Application", path: "/track-application" },
         { label: "Get Involved", path: "/get-involved" },
+        { label: "Support Our Mission", path: "/support-our-mission" },
         { label: "Contact Us", path: "/contact" },
+
     ],
 };
 

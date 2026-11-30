@@ -27,21 +27,23 @@ const visionMission = [
 */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+  const [settled, setSettled] = useState(shown);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
-      setSettled(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     let timer;
     const observer = new IntersectionObserver(
@@ -52,7 +54,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -109,10 +111,7 @@ const VisionMissionSection = () => {
         </div>
 
         {/* Vision and mission cards */}
-        <ul
-          ref={gridRef}
-          className="grid items-stretch gap-6 lg:grid-cols-2"
-        >
+        <ul ref={gridRef} className="grid items-stretch gap-6 lg:grid-cols-2">
           {visionMission.map((item, index) => {
             const Icon = item.icon;
 
@@ -124,7 +123,9 @@ const VisionMissionSection = () => {
                     gridShown && !gridSettled ? `${index * 120}ms` : "0ms",
                 }}
                 className={`group flex h-full flex-col rounded-[28px] border border-slate-200/80 bg-white p-6 transition-all duration-500 hover:border-teal/30 hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none sm:p-8 lg:p-10 ${
-                  gridShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  gridShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
                 }`}
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal text-white transition-colors duration-300 group-hover:bg-gold group-hover:text-navy">

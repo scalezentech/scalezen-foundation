@@ -1,21 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import {
-  Menu,
-  X,
-  Globe,
-  ArrowRight,
-  ChevronDown,
-  Check,
-  HeartHandshake,
-} from "lucide-react";
+import { Menu, X, ArrowRight, HeartHandshake } from "lucide-react";
 
 /* Announcement in the top bar. Edit the text and links here. */
 const announcement = {
-  message: "Applications for free MHT-CET & Scholarship preparation are now open.",
+  message: "ScaleZen Foundation is preparing its educational initiatives.",
   links: [
-    { label: "View programmes", to: "/programs", accent: true },
-    { label: "Track Application", to: "/track-application" },
+    { label: "Explore programmes", to: "/programs", accent: true },
+    { label: "About the Foundation", to: "/about-us" },
   ],
 };
 
@@ -29,113 +21,21 @@ const navigationLinks = [
   { name: "Contact", path: "/contact" },
 ];
 
-const languages = [
-  { value: "EN", label: "EN", full: "English" },
-  { value: "MR", label: "मराठी", full: "मराठी" },
-  { value: "HI", label: "हिन्दी", full: "हिन्दी" },
-];
-
 const ring =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2";
 
-/* Language dropdown. variant="dark" is for the dark top bar. */
-const LanguageMenu = ({ lang, setLang, variant = "light" }) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const current = languages.find((l) => l.value === lang);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e) =>
-      ref.current && !ref.current.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const dark = variant === "dark";
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`Language: ${current.full}`}
-        className={`flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-          dark
-            ? open
-              ? "bg-white/20 text-white"
-              : "text-white/85 hover:bg-white/10 hover:text-white"
-            : "bg-slate-100 text-slate-700 hover:bg-slate-200/70"
-        }`}
-      >
-        <Globe size={15} aria-hidden="true" />
-        {current.label}
-        <ChevronDown
-          size={14}
-          aria-hidden="true"
-          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      <div
-        role="listbox"
-        aria-label="Select language"
-        inert={!open}
-        className={`absolute right-0 top-[calc(100%+8px)] z-[70] w-44 origin-top-right rounded-xl border border-slate-100 bg-white p-1.5 shadow-[0_20px_50px_-12px_rgba(14,59,66,0.35)] transition-all duration-200 motion-reduce:transition-none ${
-          open
-            ? "translate-y-0 scale-100 opacity-100"
-            : "pointer-events-none -translate-y-1 scale-95 opacity-0"
-        }`}
-      >
-        {languages.map((l) => {
-          const selected = l.value === lang;
-          return (
-            <button
-              key={l.value}
-              type="button"
-              role="option"
-              aria-selected={selected}
-              onClick={() => {
-                setLang(l.value);
-                setOpen(false);
-              }}
-              className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${ring} ${
-                selected
-                  ? "bg-teal/[0.08] text-teal"
-                  : "text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              {l.full}
-              {selected && <Check size={16} aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
-
-/*
-  Heights (the Hero uses these two numbers):
-  main bar = 80px (5rem) on every screen
-  top bar  = 40px (2.5rem), only from lg up
-*/
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
-  const [lang, setLang] = useState("EN");
   const location = useLocation();
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname);
+    setOpen(false);
+  }
 
   /*
     Scroll behaviour:
@@ -237,9 +137,9 @@ const Navbar = () => {
             ))}
           </p>
 
-          <div className="justify-self-end">
-            <LanguageMenu lang={lang} setLang={setLang} variant="dark" />
-          </div>
+          <span className="justify-self-end text-xs font-semibold uppercase tracking-wider text-white/60">
+            Public website preview
+          </span>
         </div>
       </div>
 
@@ -253,7 +153,6 @@ const Navbar = () => {
             : "border-slate-200/70"
         }`}
       >
-
         <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           {/* Logo (public/logo-full.svg, 300x62). mix-blend-multiply hides its white
               background on the off-white bar. */}
@@ -300,10 +199,16 @@ const Navbar = () => {
             </Link>
 
             <Link
+              to="/track-application"
+              className={`whitespace-nowrap rounded-full border border-teal/30 px-5 py-3 text-sm font-semibold text-teal transition-colors hover:bg-light-teal ${ring}`}
+            >
+              Track application
+            </Link>
+            <Link
               to="/apply"
               className={`group flex items-center gap-2 whitespace-nowrap rounded-full bg-teal px-7 py-3.5 text-[15px] font-semibold text-white shadow-md shadow-teal/20 transition-colors hover:bg-navy ${ring}`}
             >
-              Apply for free support
+              Apply (demo)
               <ArrowRight
                 size={17}
                 aria-hidden="true"
@@ -318,7 +223,7 @@ const Navbar = () => {
               to="/apply"
               className={`hidden whitespace-nowrap rounded-full bg-teal px-5 py-3 text-sm font-semibold text-white sm:inline-flex ${ring}`}
             >
-              Apply for free support
+              Apply (demo)
             </Link>
             <button
               type="button"
@@ -375,38 +280,22 @@ const Navbar = () => {
             to="/apply"
             className={`flex items-center justify-center gap-2 rounded-full bg-teal px-5 py-4 text-base font-semibold text-white ${ring}`}
           >
-            Apply for free support
+            Apply (demo)
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link
-            to="/partner"
+            to="/track-application"
             className={`flex items-center justify-center gap-2 rounded-full border border-teal px-5 py-4 text-base font-semibold text-teal ${ring}`}
+          >
+            Track application
+          </Link>
+          <Link
+            to="/partner"
+            className={`flex items-center justify-center gap-2 rounded-full border border-teal/30 px-5 py-4 text-base font-semibold text-teal ${ring}`}
           >
             <HeartHandshake size={19} aria-hidden="true" />
             Partner with us
           </Link>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Select language"
-          className="mt-8 flex rounded-full bg-slate-200/70 p-1"
-        >
-          {languages.map((l) => (
-            <button
-              key={l.value}
-              type="button"
-              onClick={() => setLang(l.value)}
-              aria-pressed={lang === l.value}
-              className={`flex-1 rounded-full py-2.5 text-sm font-semibold transition-colors ${ring} ${
-                lang === l.value
-                  ? "bg-white text-navy shadow-sm"
-                  : "text-slate-600 hover:text-navy"
-              }`}
-            >
-              {l.label}
-            </button>
-          ))}
         </div>
       </div>
     </>

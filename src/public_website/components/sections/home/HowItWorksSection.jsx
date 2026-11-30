@@ -30,14 +30,14 @@ const steps = [
   {
     title: "Application Review",
     description:
-      "The Foundation reviews applications according to approved eligibility criteria and available program capacity.",
+      "When a programme is formally open, authorised reviewers will assess applications against its published criteria and available capacity.",
     detail: "Eligibility verification",
     icon: ClipboardCheck,
   },
   {
     title: "Receive Support",
     description:
-      "Approved students receive access to the relevant free educational resources and learning support.",
+      "Approved students receive the free learning support described by the selected programme. No paid purchase is required.",
     detail: "Start your learning journey",
     icon: GraduationCap,
   },
@@ -46,19 +46,22 @@ const steps = [
 /* Reveals a block once, the first time it scrolls into view. */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -67,7 +70,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -102,7 +105,7 @@ const HowItWorksSection = () => {
         >
           <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-teal/[0.07] px-4 py-2 text-sm font-semibold text-teal">
             <Lightbulb size={16} aria-hidden="true" />
-            How It Works
+            Proposed Application Journey
           </span>
 
           <h2
@@ -114,17 +117,15 @@ const HowItWorksSection = () => {
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-            Accessing educational support should be simple and transparent.
-            Follow these four steps to understand how students can apply for
-            learning opportunities through ScaleZen Foundation.
+            Accessing educational support should be simple and transparent. This
+            is the planned student journey. Programme-specific eligibility,
+            review rules and support details will be published before
+            applications open.
           </p>
         </div>
 
         {/* Process steps */}
-        <ol
-          ref={stepsRef}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <ol ref={stepsRef} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => {
             const Icon = step.icon;
             const isLast = index === steps.length - 1;
@@ -132,9 +133,13 @@ const HowItWorksSection = () => {
             return (
               <li
                 key={step.title}
-                style={{ transitionDelay: stepsShown ? `${index * 100}ms` : "0ms" }}
+                style={{
+                  transitionDelay: stepsShown ? `${index * 100}ms` : "0ms",
+                }}
                 className={`group relative flex flex-col rounded-[28px] border border-slate-200/80 bg-white p-6 transition-all duration-500 hover:border-teal/30 hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none sm:p-7 ${
-                  stepsShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  stepsShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
                 }`}
               >
                 {/* Dashed line that leads on to the next step (4-column layout only) */}
@@ -215,8 +220,8 @@ const HowItWorksSection = () => {
               </h3>
 
               <p className="mt-4 text-[15px] leading-7 text-white/75">
-                Explore the educational initiatives being developed by
-                ScaleZen Foundation.
+                Explore the educational initiatives being developed by ScaleZen
+                Foundation.
               </p>
             </div>
 

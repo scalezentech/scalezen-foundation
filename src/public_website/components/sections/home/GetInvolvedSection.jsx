@@ -43,21 +43,23 @@ const opportunities = [
 */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+  const [settled, setSettled] = useState(shown);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
-      setSettled(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     let timer;
     const observer = new IntersectionObserver(
@@ -68,7 +70,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -119,8 +121,8 @@ const GetInvolvedSection = () => {
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
             Meaningful change in education takes collective effort. Join
-            ScaleZen Foundation as a school, volunteer or institutional
-            partner and help make quality learning more accessible.
+            ScaleZen Foundation as a school, volunteer or institutional partner
+            and help make quality learning more accessible.
           </p>
         </div>
 
@@ -140,7 +142,9 @@ const GetInvolvedSection = () => {
                     gridShown && !gridSettled ? `${index * 100}ms` : "0ms",
                 }}
                 className={`group relative flex h-full flex-col rounded-[28px] border border-slate-200/80 bg-off-white p-6 transition-all duration-500 hover:-translate-y-1.5 hover:border-teal/30 hover:bg-white hover:shadow-xl hover:shadow-teal/10 has-[:focus-visible]:border-teal has-[:focus-visible]:bg-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal/40 motion-reduce:transition-none sm:p-7 md:last:col-span-2 lg:last:col-span-1 ${
-                  gridShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  gridShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
                 }`}
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal text-white transition-colors duration-300 group-hover:bg-gold group-hover:text-navy">
@@ -184,8 +188,8 @@ const GetInvolvedSection = () => {
               </h3>
 
               <p className="mt-4 text-[15px] leading-7 text-white/75">
-                Have an idea, an educational initiative or a willingness to
-                make a difference? We would like to hear from you.
+                Have an idea, an educational initiative or a willingness to make
+                a difference? We would like to hear from you.
               </p>
             </div>
 

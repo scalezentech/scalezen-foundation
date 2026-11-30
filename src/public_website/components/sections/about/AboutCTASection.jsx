@@ -7,18 +7,22 @@ const values = ["Learning", "Opportunity", "Inclusion"];
 /* Reveals a block once, the first time it scrolls into view. */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
       return;
     }
+    const el = ref.current;
+    if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -26,7 +30,7 @@ const useReveal = () => {
           io.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -70,9 +74,9 @@ const AboutCTASection = () => {
               </h2>
 
               <p className="mt-5 text-base leading-8 text-white/75 sm:text-lg">
-                Every student deserves an opportunity to learn and grow.
-                Explore our initiatives or connect with us to help expand
-                access to educational opportunities.
+                Every student deserves an opportunity to learn and grow. Explore
+                our initiatives or connect with us to help expand access to
+                educational opportunities.
               </p>
 
               <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-2">

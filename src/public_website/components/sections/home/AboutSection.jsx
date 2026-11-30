@@ -16,18 +16,22 @@ const ring =
 /* Reveals a block once, the first time it scrolls into view. */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
       return;
     }
+    const el = ref.current;
+    if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -35,7 +39,7 @@ const useReveal = () => {
           io.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -109,8 +113,8 @@ const AboutSection = () => {
 
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
               ScaleZen Foundation is a social initiative focused on expanding
-              access to education for financially disadvantaged students
-              across Maharashtra and India.
+              access to education for financially disadvantaged students across
+              Maharashtra and India.
             </p>
 
             <p className="mt-6 font-semibold text-navy">
@@ -143,27 +147,19 @@ const AboutSection = () => {
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
               <div className="group border-t-2 border-slate-200 pt-5 transition-colors duration-300 hover:border-teal">
                 <h3 className="flex items-center gap-2.5 text-lg font-bold text-navy">
-                  <Eye
-                    size={20}
-                    aria-hidden="true"
-                    className="text-teal"
-                  />
+                  <Eye size={20} aria-hidden="true" className="text-teal" />
                   Our vision
                 </h3>
                 <p className="mt-2 text-[15px] leading-7 text-slate-600">
-                  An India where financial limitations do not prevent
-                  students from accessing quality learning and competitive
-                  examination preparation.
+                  An India where financial limitations do not prevent students
+                  from accessing quality learning and competitive examination
+                  preparation.
                 </p>
               </div>
 
               <div className="group border-t-2 border-slate-200 pt-5 transition-colors duration-300 hover:border-gold">
                 <h3 className="flex items-center gap-2.5 text-lg font-bold text-navy">
-                  <Target
-                    size={20}
-                    aria-hidden="true"
-                    className="text-teal"
-                  />
+                  <Target size={20} aria-hidden="true" className="text-teal" />
                   Our mission
                 </h3>
                 <p className="mt-2 text-[15px] leading-7 text-slate-600">
@@ -198,8 +194,8 @@ const AboutSection = () => {
               grow and succeed.
             </h3>
             <p className="mt-4 text-[15px] leading-7 text-white/75">
-              Through educational opportunities and responsible partnerships,
-              we aim to make quality learning more accessible.
+              Through educational opportunities and responsible partnerships, we
+              aim to make quality learning more accessible.
             </p>
           </div>
 

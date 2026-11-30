@@ -54,7 +54,11 @@ const AboutHero = () => {
               style={{ transitionDelay: "60ms" }}
               className={`mb-6 inline-flex w-fit items-center gap-2 border border-teal/30 rounded-full bg-teal/[0.07] px-4 py-2 text-sm font-semibold text-teal ${reveal}`}
             >
-              <HeartHandshake size={16} aria-hidden="true" className="text-gold" />
+              <HeartHandshake
+                size={16}
+                aria-hidden="true"
+                className="text-gold"
+              />
               About ScaleZen Foundation
             </span>
 
@@ -71,8 +75,8 @@ const AboutHero = () => {
               style={{ transitionDelay: "200ms" }}
               className={`mt-6 max-w-[32rem] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8 lg:mt-[clamp(1rem,2.6vh,1.75rem)] ${reveal}`}
             >
-              We believe every student deserves the opportunity to learn,
-              grow, and build a better future, regardless of their financial
+              We believe every student deserves the opportunity to learn, grow,
+              and build a better future, regardless of their financial
               circumstances. Through accessible educational support, we aim to
               make learning opportunities more inclusive.
             </p>

@@ -62,21 +62,23 @@ const measurementAreas = [
 */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+  const [settled, setSettled] = useState(shown);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
-      setSettled(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     let timer;
     const observer = new IntersectionObserver(
@@ -87,7 +89,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -156,7 +158,9 @@ const ImpactMeasurementSection = () => {
                     gridShown && !gridSettled ? `${index * 100}ms` : "0ms",
                 }}
                 className={`group flex h-full flex-col rounded-[28px] border border-slate-200/80 bg-off-white p-6 transition-all duration-500 hover:border-teal/30 hover:bg-white hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none sm:p-8 ${
-                  gridShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  gridShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
                 }`}
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal text-white transition-colors duration-300 group-hover:bg-gold group-hover:text-navy">
@@ -194,7 +198,7 @@ const ImpactMeasurementSection = () => {
                   </ul>
                 </div>
               </li>
-            )
+            ),
           )}
         </ul>
 
@@ -214,9 +218,9 @@ const ImpactMeasurementSection = () => {
 
             <p className="mt-1 max-w-4xl text-[15px] leading-7 text-slate-600">
               We aim to maintain appropriate program records, protect student
-              information, and communicate outcomes responsibly. Impact
-              figures and reports will be published only when reliable
-              information is available and verified.
+              information, and communicate outcomes responsibly. Impact figures
+              and reports will be published only when reliable information is
+              available and verified.
             </p>
           </div>
         </div>

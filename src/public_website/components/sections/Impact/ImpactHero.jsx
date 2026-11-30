@@ -70,10 +70,10 @@ const ImpactHero = () => {
               style={{ transitionDelay: "200ms" }}
               className={`mt-6 max-w-[32rem] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8 lg:mt-[clamp(1rem,2.6vh,1.75rem)] ${reveal}`}
             >
-              We believe access to quality education can open doors to a
-              better future. ScaleZen Foundation works towards reducing
-              educational barriers and creating meaningful learning
-              opportunities for students who need support.
+              We believe access to quality education can open doors to a better
+              future. ScaleZen Foundation works towards reducing educational
+              barriers and creating meaningful learning opportunities for
+              students who need support.
             </p>
 
             <div

@@ -1,3 +1,4 @@
+import InquiryForm from "../components/portal/InquiryForm";
 
 import { useEffect } from "react";
 
@@ -10,51 +11,61 @@ import PartnerTypesSection from "../components/sections/partner/PartnerTypesSect
 import WhyPartnerWithUsSection from "../components/sections/partner/WhyPartnerWithUsSection";
 
 const PartnerPage = () => {
-    useEffect(() => {
-        const previousTitle = document.title;
+  useEffect(() => {
+    const previousTitle = document.title;
 
-        const metaDescription = document.querySelector(
-            'meta[name="description"]'
-        );
+    const metaDescription = document.querySelector('meta[name="description"]');
 
-        const previousDescription = metaDescription?.content;
+    const previousDescription = metaDescription?.content;
 
-        document.title =
-            "Partner With Us | ScaleZen Foundation - Educational Partnerships";
+    document.title =
+      "Partner With Us | ScaleZen Foundation - Educational Partnerships";
 
-        let descriptionTag = metaDescription;
+    let descriptionTag = metaDescription;
 
-        if (!descriptionTag) {
-            descriptionTag = document.createElement("meta");
-            descriptionTag.name = "description";
-            document.head.appendChild(descriptionTag);
-        }
+    if (!descriptionTag) {
+      descriptionTag = document.createElement("meta");
+      descriptionTag.name = "description";
+      document.head.appendChild(descriptionTag);
+    }
 
-        descriptionTag.content =
-            "Partner with ScaleZen Foundation through school partnerships, NGO collaborations, institutional support and corporate engagement to help expand access to educational opportunities.";
+    descriptionTag.content =
+      "Partner with ScaleZen Foundation through school partnerships, NGO collaborations, institutional support and corporate engagement to help expand access to educational opportunities.";
 
-        return () => {
-            document.title = previousTitle;
+    return () => {
+      document.title = previousTitle;
 
-            if (previousDescription !== undefined) {
-                descriptionTag.content = previousDescription;
-            } else {
-                descriptionTag.remove();
-            }
-        };
-    }, []);
+      if (previousDescription !== undefined) {
+        descriptionTag.content = previousDescription;
+      } else {
+        descriptionTag.remove();
+      }
+    };
+  }, []);
 
-    return (
-        <main>
-            <PartnerHero />
-            <PartnerTypesSection />
-            <PartnershipOpportunitiesSection />
-            <PartnershipProcessSection />
-            <WhyPartnerWithUsSection />
-            <PartnerFAQSection />
-            <PartnerCTASection />
-        </main>
-    );
+  return (
+    <>
+      <PartnerHero />
+      <PartnerTypesSection />
+      <PartnershipOpportunitiesSection />
+      <PartnershipProcessSection />
+      <WhyPartnerWithUsSection />
+      <PartnerFAQSection />
+      <PartnerCTASection />
+      <InquiryForm
+        type="Partnership enquiry"
+        title="Start a partnership conversation."
+        description="Tell us about your organisation and the kind of collaboration you would like to explore. This is a local frontend demo only."
+        topics={[
+          "School partnership",
+          "NGO collaboration",
+          "Institutional partnership",
+          "Technology or learning partner",
+          "Other",
+        ]}
+      />
+    </>
+  );
 };
 
 export default PartnerPage;

@@ -46,21 +46,23 @@ const steps = [
 */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+  const [settled, setSettled] = useState(shown);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
-      setSettled(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     let timer;
     const observer = new IntersectionObserver(
@@ -71,7 +73,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -123,17 +125,14 @@ const CollaborationProcessSection = () => {
           </div>
 
           <p className="max-w-xl text-base leading-8 text-slate-600 lg:justify-self-end lg:pb-1">
-            We believe effective collaboration starts with clear
-            communication. Our approach is designed to help potential partners
-            and volunteers understand the process before getting involved.
+            We believe effective collaboration starts with clear communication.
+            Our approach is designed to help potential partners and volunteers
+            understand the process before getting involved.
           </p>
         </div>
 
         {/* Process steps */}
-        <ol
-          ref={stepsRef}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <ol ref={stepsRef} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, description, detail }, index) => {
             const isLast = index === steps.length - 1;
 
@@ -145,7 +144,9 @@ const CollaborationProcessSection = () => {
                     stepsShown && !stepsSettled ? `${index * 100}ms` : "0ms",
                 }}
                 className={`group relative flex h-full flex-col rounded-[28px] border border-slate-200/80 bg-white p-6 transition-all duration-500 hover:border-teal/30 hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none sm:p-7 ${
-                  stepsShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  stepsShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
                 }`}
               >
                 {/* Dashed line that leads on to the next step (4-column layout only) */}
@@ -202,9 +203,9 @@ const CollaborationProcessSection = () => {
 
             <p className="mt-1 max-w-4xl text-[15px] leading-7 text-slate-600">
               Collaboration opportunities depend on the Foundation's current
-              priorities, available resources, and mutual agreement.
-              Submitting an enquiry does not automatically establish a
-              partnership or guarantee participation.
+              priorities, available resources, and mutual agreement. Submitting
+              an enquiry does not automatically establish a partnership or
+              guarantee participation.
             </p>
           </div>
         </div>

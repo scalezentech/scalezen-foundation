@@ -1,19 +1,19 @@
-import { Outlet } from "react-router-dom"
-import Navbar from "./Navbar"
-import Footer from "./Footer"
+import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 const PublicLayout = () => {
-    return (
-        <div className="min-h-screen">
-            <Navbar />
+  return (
+    <div className="min-h-screen">
+      <Navbar />
 
-            <main>
-                <Outlet />
-            </main>
+      <main>
+        <Outlet />
+      </main>
 
-            <Footer />
-        </div>
-    )
-}
+      <Footer />
+    </div>
+  );
+};
 
-export default PublicLayout
+export default PublicLayout;

@@ -46,21 +46,23 @@ const objectives = [
 */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+  const [settled, setSettled] = useState(shown);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
-      setSettled(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     let timer;
     const observer = new IntersectionObserver(
@@ -71,7 +73,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -116,8 +118,7 @@ const ObjectivesSection = () => {
               id="objectives-heading"
               className="text-3xl font-bold leading-[1.1] tracking-tight text-navy sm:text-4xl lg:text-[44px]"
             >
-              Our Objectives,{" "}
-              <span className="text-teal">Our Commitment.</span>
+              Our Objectives, <span className="text-teal">Our Commitment.</span>
             </h2>
           </div>
 
@@ -128,51 +129,52 @@ const ObjectivesSection = () => {
         </div>
 
         {/* Objectives grid */}
-        <ul
-          ref={gridRef}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {objectives.map(({ icon: Icon, title, description, points }, index) => (
-            <li
-              key={title}
-              style={{
-                transitionDelay:
-                  gridShown && !gridSettled ? `${index * 100}ms` : "0ms",
-              }}
-              className={`group flex h-full flex-col rounded-[28px] border border-slate-200/80 bg-off-white p-6 transition-all duration-500 hover:border-teal/30 hover:bg-white hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none sm:p-7 ${
-                gridShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-              }`}
-            >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal text-white transition-colors duration-300 group-hover:bg-gold group-hover:text-navy">
-                <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
-              </span>
+        <ul ref={gridRef} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {objectives.map(
+            ({ icon: Icon, title, description, points }, index) => (
+              <li
+                key={title}
+                style={{
+                  transitionDelay:
+                    gridShown && !gridSettled ? `${index * 100}ms` : "0ms",
+                }}
+                className={`group flex h-full flex-col rounded-[28px] border border-slate-200/80 bg-off-white p-6 transition-all duration-500 hover:border-teal/30 hover:bg-white hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none sm:p-7 ${
+                  gridShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
+                }`}
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal text-white transition-colors duration-300 group-hover:bg-gold group-hover:text-navy">
+                  <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+                </span>
 
-              <h3 className="mt-6 text-xl font-bold leading-snug text-navy">
-                {title}
-              </h3>
+                <h3 className="mt-6 text-xl font-bold leading-snug text-navy">
+                  {title}
+                </h3>
 
-              <p className="mt-3 flex-1 text-[15px] leading-7 text-slate-600">
-                {description}
-              </p>
+                <p className="mt-3 flex-1 text-[15px] leading-7 text-slate-600">
+                  {description}
+                </p>
 
-              <ul className="mt-6 space-y-2.5 border-t border-slate-200 pt-5">
-                {points.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-2.5 text-sm font-medium leading-6 text-slate-700"
-                  >
-                    <Check
-                      size={17}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className="mt-0.5 shrink-0 text-teal"
-                    />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+                <ul className="mt-6 space-y-2.5 border-t border-slate-200 pt-5">
+                  {points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 text-sm font-medium leading-6 text-slate-700"
+                    >
+                      <Check
+                        size={17}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-teal"
+                      />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ),
+          )}
         </ul>
       </div>
     </section>

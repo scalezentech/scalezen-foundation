@@ -60,21 +60,23 @@ const impactAreas = [
 */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+  const [settled, setSettled] = useState(shown);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
-      setSettled(true);
       return;
     }
+    const element = ref.current;
+    if (!element) return;
 
     let timer;
     const observer = new IntersectionObserver(
@@ -85,7 +87,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(element);
@@ -122,7 +124,11 @@ const ImpactSection = () => {
           className={`mx-auto mb-14 max-w-3xl text-center ${revealClass(headingShown)}`}
         >
           <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/[0.07] px-4 py-2 text-sm font-semibold text-teal">
-            <HeartHandshake size={16} aria-hidden="true" className=" text-gold" />
+            <HeartHandshake
+              size={16}
+              aria-hidden="true"
+              className=" text-gold"
+            />
             Making a Difference
           </span>
 
@@ -157,7 +163,9 @@ const ImpactSection = () => {
                     gridShown && !gridSettled ? `${index * 90}ms` : "0ms",
                 }}
                 className={`group flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200/80 bg-white transition-all duration-500 hover:border-teal/30 hover:shadow-lg hover:shadow-teal/10 motion-reduce:transition-none ${
-                  gridShown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  gridShown
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-6 opacity-0"
                 }`}
               >
                 {/* Image */}
@@ -228,8 +236,8 @@ const ImpactSection = () => {
 
               <p className="mt-4 text-[15px] leading-7 text-white/75">
                 We aim to share verified program updates, student reach and
-                learning outcomes as initiatives are implemented. Our
-                commitment is to responsible and transparent reporting.
+                learning outcomes as initiatives are implemented. Our commitment
+                is to responsible and transparent reporting.
               </p>
             </div>
 

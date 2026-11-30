@@ -64,19 +64,22 @@ const programs = [
 /* Scroll reveal animation */
 const useReveal = () => {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (!("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
     if (
       !("IntersectionObserver" in window) ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setShown(true);
       return;
     }
+    const el = ref.current;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -85,7 +88,7 @@ const useReveal = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     observer.observe(el);
@@ -113,12 +116,11 @@ const ProgramsSection = () => {
       className="bg-off-white py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1320px] px-6 sm:px-8">
-
         {/* Section heading */}
         <div
           ref={headingRef}
           className={`mx-auto mb-12 max-w-3xl text-center ${revealClass(
-            headingShown
+            headingShown,
           )}`}
         >
           <span className="mb-5 inline-flex items-center border border-teal/30 gap-2 rounded-full bg-teal/[0.07] px-4 py-2 text-sm font-semibold text-teal">
@@ -131,9 +133,7 @@ const ProgramsSection = () => {
             className="text-3xl font-bold leading-[1.1] tracking-tight text-navy sm:text-4xl lg:text-[44px]"
           >
             Creating Pathways to
-            <span className="block text-teal">
-              Better Opportunities
-            </span>
+            <span className="block text-teal">Better Opportunities</span>
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
@@ -195,7 +195,6 @@ const ProgramsSection = () => {
 
                 {/* Card content */}
                 <div className="flex flex-1 flex-col p-5">
-
                   {/* Consistent title height */}
                   <h3 className="min-h-[56px] text-lg font-bold leading-snug text-navy transition-colors duration-300 group-hover:text-teal">
                     {program.title}
@@ -241,7 +240,7 @@ const ProgramsSection = () => {
         <div
           ref={ctaRef}
           className={`mt-12 rounded-[28px] bg-navy px-7 py-9 sm:px-12 lg:mt-14 lg:px-16 lg:py-10 ${revealClass(
-            ctaShown
+            ctaShown,
           )}`}
         >
           <div className="flex flex-col items-center justify-between gap-7 text-center md:flex-row md:text-left">
@@ -266,7 +265,6 @@ const ProgramsSection = () => {
               className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-gold py-3 pl-6 pr-3 text-sm font-bold text-navy transition-all duration-300 hover:-translate-y-0.5 hover:bg-white active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
             >
               View All Programs
-
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy/10 transition-transform duration-300 group-hover:translate-x-0.5">
                 <ArrowRight size={16} aria-hidden="true" />
               </span>

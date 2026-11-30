@@ -47,7 +47,7 @@ const ProgramDetailPage = () => {
               <p className="mt-5 text-lg leading-8 text-slate-600">
                 {program.longDescription}
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap gap-3 navbar-hide">
                 <Link
                   to={`/apply/${program.slug}`}
                   className="inline-flex items-center gap-2 rounded-xl bg-teal px-6 py-3 font-semibold text-white hover:bg-dark-teal"

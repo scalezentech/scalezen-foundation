@@ -11,7 +11,7 @@ const PartnerHero = () => {
   return (
     <section
       id="partner-hero"
-      className="min-h-[calc(100svh-5rem)] bg-off-white px-3 pb-3 pt-4 sm:px-5 sm:pb-5 sm:pt-5 lg:h-[calc(100svh-7.5rem)] lg:min-h-[460px]"
+      className="min-h-[calc(100svh-5rem)] navbar-hide bg-off-white px-3 pb-3 pt-4 sm:px-5 sm:pb-5 sm:pt-5 lg:h-[calc(100svh-7.5rem)] lg:min-h-[460px]"
     >
       <div className="mx-auto grid min-h-[calc(100svh-6.5rem)] max-w-[1320px] overflow-hidden rounded-[28px] bg-white shadow-sm lg:min-h-0 lg:h-full lg:grid-cols-2">
         {/* Left Content */}

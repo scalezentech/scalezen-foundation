@@ -29,7 +29,7 @@ const ResourcesPage = () => {
     <>
       <section className="bg-off-white px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-3xl">
+          <div className="max-w-3xl navbar-hide">
             <p className="text-sm font-semibold uppercase tracking-[.16em] text-teal">
               Learning library
             </p>

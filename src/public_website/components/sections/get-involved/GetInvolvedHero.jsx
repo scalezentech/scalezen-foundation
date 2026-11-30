@@ -42,7 +42,7 @@ const GetInvolvedHero = () => {
       aria-labelledby="get-involved-hero-heading"
       className="bg-off-white px-3 pb-3 pt-4 sm:px-5 sm:pb-5 sm:pt-5
                  min-h-[calc(100svh-5rem)]
-                 lg:h-[calc(100svh-7.5rem)] lg:min-h-[460px]"
+                 lg:h-[calc(100svh-7.5rem)] lg:min-h-[460px] navbar-hide"
     >
       <div className="mx-auto grid h-full max-w-[1320px] gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
         {/* Left: message */}

@@ -137,9 +137,6 @@ const Navbar = () => {
             ))}
           </p>
 
-          <span className="justify-self-end text-xs font-semibold uppercase tracking-wider text-white/60">
-            Public website preview
-          </span>
         </div>
       </div>
 
@@ -208,7 +205,7 @@ const Navbar = () => {
               to="/apply"
               className={`group flex items-center gap-2 whitespace-nowrap rounded-full bg-teal px-7 py-3.5 text-[15px] font-semibold text-white shadow-md shadow-teal/20 transition-colors hover:bg-navy ${ring}`}
             >
-              Apply (demo)
+              Apply 
               <ArrowRight
                 size={17}
                 aria-hidden="true"

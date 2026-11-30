@@ -118,10 +118,6 @@ const Footer = () => (
           scalezen.in
         </a>
       </p>
-      <p className="pb-6 text-[11px] leading-5 text-white/35">
-        Phase 1 prototype: application, tracking and enquiry records use local
-        demonstration data only. No submissions are sent to a Foundation server.
-      </p>
     </div>
   </footer>
 );

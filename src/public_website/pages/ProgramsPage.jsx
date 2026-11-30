@@ -38,9 +38,9 @@ const ProgramsPage = () => {
     "w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none focus:border-teal focus:ring-4 focus:ring-teal/10";
   return (
     <>
-      <section className="bg-off-white px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24">
+      <section className=" bg-off-white  px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[1fr_.7fr] lg:items-end">
+          <div className="grid navbar-hide gap-10 lg:grid-cols-[1fr_.7fr] lg:items-end">
             <div className="max-w-3xl">
               <p className="text-sm font-semibold uppercase tracking-[.16em] text-teal">
                 Our programmes

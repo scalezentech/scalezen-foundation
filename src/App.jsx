@@ -26,6 +26,19 @@ import AccessibilityPage from "./public_website/pages/legal/AccessibilityPage";
 import ChildSafeguardingPage from "./public_website/pages/legal/ChildSafeguardingPage";
 import GrievancePage from "./public_website/pages/GrievancePage";
 import ApplicationAppealPage from "./public_website/pages/ApplicationAppealPage";
+import AuthLayout from "./admin_website/layouts/AuthLayout";
+import AdminLoginPage from "./admin_website/pages/auth/AdminLoginPage";
+import ForgotPasswordPage from "./admin_website/pages/auth/ForgotPasswordPage";
+import ResetPasswordPage from "./admin_website/pages/auth/ResetPasswordPage";
+import AdminLayout from "./admin_website/layouts/AdminLayout";
+import AdminDashboardPage from "./admin_website/pages/AdminDashboardPage";
+import ApplicationsPage from "./admin_website/pages/ApplicationsPage";
+import ApplicationDetailsPage from "./admin_website/pages/ApplicationDetailsPage";
+import ProgrammesPage from "./admin_website/pages/ProgrammesPage";
+import AddProgrammePage from "./admin_website/pages/AddProgrammePage";
+import EditProgrammePage from "./admin_website/pages/EditProgrammePage";
+import ProgrammeDetailsPage from "./admin_website/pages/ProgrammeDetailsPage";
+import SettingsPage from "./admin_website/pages/SettingsPage";
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -85,6 +98,25 @@ const App = () => {
           />
           <Route path="/grievance" element={<GrievancePage />} />
           <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+
+        <Route path="/admin" element={<AuthLayout />}>
+          <Route index element={<AdminLoginPage />} />
+          <Route path="login" element={<AdminLoginPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
+        </Route>
+
+        <Route path="/admin" element={<AdminLayout />} >
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="applications" element={<ApplicationsPage />} />
+          <Route path="applications/:applicationSlug" element={<ApplicationDetailsPage />} />
+          <Route path="programs" element={<ProgrammesPage />} />
+          <Route path="programs/new" element={<AddProgrammePage />} />
+          <Route path="programs/:programmeSlug/edit" element={<EditProgrammePage />}/>
+          <Route path="programs/:programmeSlug" element={<ProgrammeDetailsPage />}/>
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
     </>

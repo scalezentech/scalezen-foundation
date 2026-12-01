@@ -1,0 +1,108 @@
+
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react"
+import AuthField from "../../components/auth/AuthField"
+
+const AdminLoginPage = () => {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [message, setMessage] = useState("")
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    setMessage(
+      "Authentication is not connected yet. Login functionality will be enabled in Phase 3."
+    )
+  }
+
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col justify-center">
+      <div className="">
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-light-teal text-teal">
+          <LockKeyhole size={22} />
+        </div>
+
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#B18432]">
+          Welcome Back
+        </p>
+
+        <h2 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+          Admin Sign In
+        </h2>
+
+        <p className="mt-3 text-sm leading-6 text-slate-500">
+          Sign in to access the ScaleZen Foundation administration portal.
+        </p>
+      </div>
+
+      {message && (
+        <div className="mb-5 rounded-xl border border-[#E8D7AD] bg-[#FFF9EB] px-4 py-3 text-sm leading-6 text-[#76551A]">
+          {message}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <AuthField
+          label="Email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            setMessage("")
+          }}
+          placeholder="Enter your email"
+          autoComplete="email"
+        />
+
+        <div>
+          <AuthField
+            label="Password"
+            type="password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setMessage("")
+            }}
+            placeholder="Enter your password"
+            autoComplete="current-password"
+          />
+
+          <div className="mt-3 flex justify-end">
+            <Link
+              to="/admin/forgot-password"
+              className="text-sm font-semibold text-teal transition hover:text-dark-teal"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-dark-teal"
+        >
+          Sign In
+          <ArrowRight
+            size={17}
+            className="transition group-hover:translate-x-1"
+          />
+        </button>
+      </form>
+
+      <div className="mt-8 flex items-start gap-3 border-t border-teal/30 pt-6">
+        <ShieldCheck
+          size={18}
+          className="mt-0.5 shrink-0 text-teal"
+        />
+
+        <p className="text-xs leading-5 text-slate-500">
+          This portal is restricted to authorised administrators.
+          Keep your login credentials confidential.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+export default AdminLoginPage

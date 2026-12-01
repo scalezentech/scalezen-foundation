@@ -1,8 +1,19 @@
 
-import { Outlet, Link } from "react-router-dom"
+import { Navigate, Outlet, Link } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
 import { ShieldCheck } from "lucide-react"
+import { authApi } from "../../services/foundationApi"
 
 const AuthLayout = () => {
+  const { data: admin, isPending } = useQuery({
+    queryKey: ["admin", "me"],
+    queryFn: authApi.getMe,
+    retry: false,
+  })
+
+  if (!isPending && admin) {
+    return <Navigate to="/admin/dashboard" replace />
+  }
   return (
     <div className="grid h-dvh w-full grid-cols-1 overflow-hidden bg-[#F7FAFA] lg:grid-cols-2">
       {/* Left Panel */}

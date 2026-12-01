@@ -1,22 +1,33 @@
-
 import { useParams, useNavigate } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
 
+import { adminApi } from "../../services/foundationApi"
 import ProgrammeDetailsHeader from "../components/programmes/details/ProgrammeDetailsHeader"
 import ProgrammeOverview from "../components/programmes/details/ProgrammeOverview"
 import ProgrammeDescription from "../components/programmes/details/ProgrammeDescription"
 import ProgrammeApplicationSummary from "../components/programmes/details/ProgrammeApplicationSummary"
 
-import { programmesData } from "../data/programmesData"
-
 const ProgrammeDetailsPage = () => {
   const { programmeSlug } = useParams()
   const navigate = useNavigate()
 
-  const programme = programmesData.find(
-    (item) => item.slug === programmeSlug
-  )
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["admin", "programme", programmeSlug],
+    queryFn: () => adminApi.getProgramme(programmeSlug),
+    enabled: Boolean(programmeSlug),
+  })
 
-  if (!programme) {
+  if (isPending) {
+    return (
+      <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-sm text-gray-400 shadow-sm">
+        Loading programme details...
+      </div>
+    )
+  }
+
+  const programme = data?.programme
+
+  if (isError || !programme) {
     return (
       <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-sm">
         <h2 className="text-lg font-semibold text-navy">

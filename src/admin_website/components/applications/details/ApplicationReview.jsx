@@ -13,7 +13,7 @@ const statusOptions = [
   { value: "rejected", label: "Rejected" },
 ]
 
-const ApplicationReview = ({ application, onSave }) => {
+const ApplicationReview = ({ application, onSave, isSaving = false }) => {
   const [status, setStatus] = useState(application?.status || "submitted")
   const [notes, setNotes] = useState(application?.reviewNotes || "")
 
@@ -91,11 +91,12 @@ const ApplicationReview = ({ application, onSave }) => {
         <div className="flex justify-end border-t border-gray-100 pt-5">
           <button
             type="button"
+            disabled={isSaving}
             onClick={handleSave}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#154e56] px-5 text-sm font-medium text-white transition hover:bg-[#0e3b42]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#154e56] px-5 text-sm font-medium text-white transition hover:bg-[#0e3b42] disabled:opacity-60"
           >
             <Save size={16} />
-            Save Review
+            {isSaving ? "Saving..." : "Save Review"}
           </button>
         </div>
       </div>

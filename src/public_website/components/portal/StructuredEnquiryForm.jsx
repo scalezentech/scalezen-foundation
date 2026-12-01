@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Send } from "lucide-react";
-import { createInquiry } from "../../data/portalData";
+import { publicApi } from "../../../services/foundationApi";
+import { getApiError } from "../../../lib/api";
 import PortalNotice from "./PortalNotice";
 const StructuredEnquiryForm = ({
   type,
   title,
   description,
   fields,
-  consentText = "I confirm I am authorised to submit this enquiry and understand this is demonstration data.",
+  consentText = "I confirm I am authorised to submit this enquiry.",
 }) => {
   const initial = Object.fromEntries(fields.map((field) => [field.name, ""]));
   const [form, setForm] = useState(initial);
@@ -15,6 +17,18 @@ const StructuredEnquiryForm = ({
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const inquiryMutation = useMutation({
+    mutationFn: publicApi.submitInquiry,
+    onSuccess: (inquiry) => {
+      setError("");
+      setResult(inquiry);
+    },
+    onError: (err) => {
+      setError(getApiError(err, "Unable to submit enquiry. Please try again."));
+    },
+  });
+
   const submit = (event) => {
     event.preventDefault();
     if (!consent)
@@ -23,7 +37,20 @@ const StructuredEnquiryForm = ({
     if (phone && !/^[6-9]\d{9}$/.test(phone))
       return setError("Enter a valid 10-digit Indian mobile number.");
     setError("");
-    setResult(createInquiry({ ...form, consent }, type));
+
+    const summaryLines = Object.entries(form)
+      .filter(([, val]) => String(val).trim())
+      .map(([k, val]) => `${k}: ${val}`)
+      .join("\n");
+
+    inquiryMutation.mutate({
+      name: form.name || form.contactPerson || form.schoolName || "Applicant",
+      email: form.email || "",
+      phone: phone || "",
+      type,
+      subject: type,
+      message: summaryLines || type,
+    });
   };
   const input =
     "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal focus:ring-4 focus:ring-teal/10";
@@ -47,14 +74,13 @@ const StructuredEnquiryForm = ({
             <div className="py-10 text-center">
               <CheckCircle2 size={42} className="mx-auto text-emerald-600" />
               <h2 className="mt-4 text-xl font-bold text-navy">
-                Demo enquiry recorded
+                Enquiry submitted successfully
               </h2>
               <p className="mt-2 text-sm text-slate-600">
-                Reference: <strong>{result.id}</strong>
+                Reference: <strong>{result.reference || result.id}</strong>
               </p>
               <p className="mt-3 text-xs leading-6 text-slate-500">
-                This record is stored in this browser only. It is not a real
-                school nomination or volunteer registration.
+                Your submission has been recorded by ScaleZen Foundation.
               </p>
               <button
                 onClick={() => {

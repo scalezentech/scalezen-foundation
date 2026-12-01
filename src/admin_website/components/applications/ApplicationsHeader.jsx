@@ -1,6 +1,5 @@
 
-import { Download, Plus } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Download } from "lucide-react"
 
 const ApplicationsHeader = () => {
   return (

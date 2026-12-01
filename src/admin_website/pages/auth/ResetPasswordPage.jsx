@@ -1,6 +1,7 @@
 
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
+import { useMutation } from "@tanstack/react-query"
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,16 +10,35 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import AuthField from "../../components/auth/AuthField"
+import { authApi } from "../../../services/foundationApi"
+import { getApiError } from "../../../lib/api"
 
 const ResetPasswordPage = () => {
+  const [searchParams] = useSearchParams()
+  const [token, setToken] = useState(searchParams.get("token") || "")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [message, setMessage] = useState("")
   const [success, setSuccess] = useState(false)
 
+  const resetMutation = useMutation({
+    mutationFn: authApi.resetPassword,
+    onSuccess: () => {
+      setSuccess(true)
+    },
+    onError: (err) => {
+      setMessage(getApiError(err, "Invalid or expired reset token."))
+    },
+  })
+
   const handleSubmit = (e) => {
     e.preventDefault()
     setMessage("")
+
+    if (!token.trim()) {
+      setMessage("Reset token is required.")
+      return
+    }
 
     if (password.length < 8) {
       setMessage("Password must contain at least 8 characters.")
@@ -30,7 +50,7 @@ const ResetPasswordPage = () => {
       return
     }
 
-    setSuccess(true)
+    resetMutation.mutate({ token: token.trim(), password })
   }
 
   return (
@@ -60,12 +80,11 @@ const ResetPasswordPage = () => {
           </div>
 
           <h3 className="text-lg font-semibold text-navy">
-            Password validated
+            Password updated
           </h3>
 
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Your new password has passed frontend validation.
-            Actual password updating will be available in Phase 3.
+            Your administrator password has been reset. You can now sign in with your new password.
           </p>
 
           <Link
@@ -85,6 +104,16 @@ const ResetPasswordPage = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <AuthField
+              label="Reset Token"
+              value={token}
+              onChange={(e) => {
+                setToken(e.target.value)
+                setMessage("")
+              }}
+              placeholder="Paste your reset token"
+            />
+
             <AuthField
               label="New Password"
               type="password"

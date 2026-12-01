@@ -1,20 +1,40 @@
 
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react"
 import AuthField from "../../components/auth/AuthField"
+import { authApi } from "../../../services/foundationApi"
+import { getApiError } from "../../../lib/api"
 
 const AdminLoginPage = () => {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [message, setMessage] = useState("")
 
+  const loginMutation = useMutation({
+    mutationFn: authApi.login,
+    onSuccess: (data) => {
+      queryClient.setQueryData(["admin", "me"], data.admin)
+      navigate("/admin/dashboard", { replace: true })
+    },
+    onError: (error) => {
+      setMessage(getApiError(error, "Invalid email or password."))
+    },
+  })
+
   const handleSubmit = (e) => {
     e.preventDefault()
+    setMessage("")
 
-    setMessage(
-      "Authentication is not connected yet. Login functionality will be enabled in Phase 3."
-    )
+    if (!email.trim() || !password) {
+      setMessage("Please enter both your email and password.")
+      return
+    }
+
+    loginMutation.mutate({ email: email.trim(), password })
   }
 
   return (
@@ -80,9 +100,10 @@ const AdminLoginPage = () => {
 
         <button
           type="submit"
-          className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-dark-teal"
+          disabled={loginMutation.isPending}
+          className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-dark-teal disabled:opacity-60"
         >
-          Sign In
+          {loginMutation.isPending ? "Signing In..." : "Sign In"}
           <ArrowRight
             size={17}
             className="transition group-hover:translate-x-1"

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,7 +8,9 @@ import {
   ClipboardList,
   ShieldCheck,
 } from "lucide-react";
-import { createApplication, programs } from "../../data/portalData";
+import { publicApi } from "../../../services/foundationApi";
+import { getApiError } from "../../../lib/api";
+import { normalizePublicProgramme } from "../../data/portalData";
 import PortalNotice from "./PortalNotice";
 
 const initial = {
@@ -44,25 +47,61 @@ const label = "mb-2 block text-sm font-semibold text-navy";
 
 const ApplicationWizard = () => {
   const { slug } = useParams();
+
+  const { data: rawProgrammes = [], isPending: loadingProgrammes } = useQuery({
+    queryKey: ["public", "programmes"],
+    queryFn: () => publicApi.getProgrammes(),
+  });
+
+  const programs = useMemo(
+    () => rawProgrammes.map(normalizePublicProgramme).filter(Boolean),
+    [rawProgrammes],
+  );
+
   const routeProgram = programs.find((program) => program.slug === slug);
+
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
     ...initial,
-    programId: routeProgram?.id || "",
+    programId: "",
   });
-  useEffect(() => {
-    setForm((current) => ({ ...current, programId: routeProgram?.id || "" }));
+  const [prevSlug, setPrevSlug] = useState(slug);
+  const [syncedRouteId, setSyncedRouteId] = useState(null);
+
+  if (slug !== prevSlug) {
+    setPrevSlug(slug);
+    setSyncedRouteId(null);
     setStep(0);
-  }, [slug, routeProgram?.id]);
+    setForm((current) => ({ ...current, programId: "" }));
+  }
+
+  if (routeProgram && syncedRouteId !== routeProgram.id) {
+    setSyncedRouteId(routeProgram.id);
+    setForm((current) => ({ ...current, programId: routeProgram.id }));
+  }
+
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [otpError, setOtpError] = useState("");
+
+  const submitMutation = useMutation({
+    mutationFn: publicApi.submitApplication,
+    onSuccess: (application) => {
+      setSubmitError("");
+      setSubmitted(application);
+    },
+    onError: (err) => {
+      setSubmitError(getApiError(err, "Unable to submit application."));
+    },
+  });
+
   const selectedProgram = useMemo(
-    () => programs.find((p) => p.id === form.programId),
-    [form.programId],
+    () => programs.find((p) => String(p.id) === String(form.programId)),
+    [programs, form.programId],
   );
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   const validationRules = [
@@ -95,25 +134,41 @@ const ApplicationWizard = () => {
       const value = form[key];
       if (
         !value ||
-        (key === "programId" && !programs.some((item) => item.id === value)) ||
+        (key === "programId" &&
+          !programs.some((item) => String(item.id) === String(value))) ||
         (key === "pincode" && !/^\d{6}$/.test(value)) ||
         (key === "parentPhone" && !/^[6-9]\d{9}$/.test(value))
       )
         next[key] = message;
     });
+    if (stepIndex === 1 && form.studentPhone && !/^[6-9]\d{9}$/.test(form.studentPhone))
+      next.studentPhone = "Enter a valid 10-digit student mobile number";
     if (stepIndex === 4 && !phoneVerified)
       next.phoneVerified =
-        "Verify the parent or guardian mobile number using the demo code.";
+        "Verify the parent or guardian mobile number using the verification code.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
   const submit = () => {
     if (!validate(5)) return;
-    const result = createApplication({
-      ...form,
-      programTitle: selectedProgram?.title || "Programme",
+    setSubmitError("");
+    submitMutation.mutate({
+      programmeId: Number(form.programId),
+      applicantName: form.studentName.trim(),
+      email: form.email.trim(),
+      phone: form.parentPhone.trim(),
+      studentPhone: form.studentPhone.trim(),
+      dateOfBirth: form.dob || null,
+      school: form.school.trim(),
+      className: form.className,
+      district: form.district.trim(),
+      taluka: form.taluka.trim(),
+      village: form.village.trim(),
+      pincode: form.pincode.trim(),
+      parentName: form.parentName.trim(),
+      relationship: form.relationship,
+      reason: form.reason.trim(),
     });
-    setSubmitted(result);
   };
   const next = () => {
     if (!validate(step)) return;
@@ -160,6 +215,14 @@ const ApplicationWizard = () => {
     </div>
   );
 
+  if (loadingProgrammes) {
+    return (
+      <section className="bg-off-white px-4 py-20 text-center text-sm text-slate-500">
+        Loading active programmes...
+      </section>
+    );
+  }
+
   if (slug && !routeProgram)
     return (
       <section className="bg-off-white px-4 py-20 text-center">
@@ -187,25 +250,28 @@ const ApplicationWizard = () => {
             <CheckCircle2 size={34} />
           </div>
           <p className="mt-6 text-sm font-semibold uppercase tracking-[.16em] text-teal">
-            Demo submission complete
+            Submission complete
           </p>
           <h1 className="mt-3 text-3xl font-bold text-navy">
-            Your application preview is ready.
+            Your application has been submitted.
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-600">
-            A sample application record has been saved in this browser. Use the
-            reference number below and the registered mobile number you entered
-            to test tracking on this same browser.
+            Save your private reference number below. Use it along with your
+            registered mobile number to track status updates anytime.
           </p>
           <div className="mx-auto mt-8 max-w-md rounded-2xl bg-off-white p-6">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Demo application ID
+              Application Reference ID
             </p>
             <p className="mt-2 text-2xl font-bold tracking-wider text-teal">
-              {submitted.id}
+              {submitted.applicationNumber || submitted.id}
             </p>
             <button
-              onClick={() => navigator.clipboard?.writeText(submitted.id)}
+              onClick={() =>
+                navigator.clipboard?.writeText(
+                  submitted.applicationNumber || submitted.id,
+                )
+              }
               className="mt-3 text-sm font-semibold text-teal underline underline-offset-4"
             >
               Copy reference number
@@ -214,7 +280,7 @@ const ApplicationWizard = () => {
           <PortalNotice />
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              to={`/track-application/${submitted.id.toLowerCase()}`}
+              to={`/track-application/${(submitted.applicationNumber || submitted.id).toLowerCase()}`}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-6 py-3 font-semibold text-white hover:bg-dark-teal"
             >
               Track this application <ArrowRight size={17} />
@@ -364,8 +430,11 @@ const ApplicationWizard = () => {
                   ])}
                   {input("studentPhone", "Student mobile (optional)", {
                     type: "tel",
+                    inputMode: "numeric",
                     maxLength: 10,
                     placeholder: "10-digit mobile number",
+                    onChange: (e) =>
+                      update("studentPhone", e.target.value.replace(/\D/g, "")),
                   })}
                 </div>
               </div>
@@ -575,7 +644,10 @@ const ApplicationWizard = () => {
                     ],
                     ["Parent / guardian", form.parentName],
                     ["Relationship", form.relationship],
-                    ["Mobile", form.parentPhone],
+                    ["Parent / guardian mobile", form.parentPhone],
+                    ...(form.studentPhone
+                      ? [["Student mobile", form.studentPhone]]
+                      : []),
                     ["Email", form.email || "Not provided"],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-xl bg-off-white p-4">
@@ -612,6 +684,11 @@ const ApplicationWizard = () => {
                   before continuing.
                 </p>
                 {error("consent")}
+                {submitError && (
+                  <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+                    {submitError}
+                  </p>
+                )}
               </div>
             )}
             <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -625,10 +702,15 @@ const ApplicationWizard = () => {
               </button>
               <button
                 type="button"
+                disabled={submitMutation.isPending}
                 onClick={next}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-6 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-6 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal disabled:opacity-60"
               >
-                {step === 5 ? "Submit demo application" : "Continue"}
+                {step === 5
+                  ? submitMutation.isPending
+                    ? "Submitting..."
+                    : "Submit application"
+                  : "Continue"}
                 <ArrowRight size={16} />
               </button>
             </div>

@@ -39,10 +39,19 @@ const ApplicantInformation = ({ application }) => {
       icon: Mail,
     },
     {
-      label: "Phone Number",
+      label: "Parent / Guardian Mobile",
       value: application.phone,
       icon: Phone,
     },
+    ...(application.studentPhone
+      ? [
+          {
+            label: "Student Mobile",
+            value: application.studentPhone,
+            icon: Phone,
+          },
+        ]
+      : []),
     {
       label: "Date of Birth",
       value: formatDate(application.dateOfBirth),

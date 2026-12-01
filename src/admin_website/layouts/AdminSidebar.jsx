@@ -1,13 +1,9 @@
 
-import { Link, NavLink, useNavigate } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import {
     LayoutDashboard,
     FileText,
     GraduationCap,
-    Handshake,
-    Users,
-    FolderOpen,
-    Newspaper,
     Settings,
     ShieldCheck,
     X,
@@ -54,19 +50,19 @@ const navigationGroups = [
 ]
 
 const AdminSidebar = ({
+    admin,
     sidebarOpen,
     setSidebarOpen,
     collapsed,
+    onLogout,
 }) => {
-    const navigate = useNavigate()
-
     const closeSidebar = () => {
         setSidebarOpen(false)
     }
 
     const handleLogout = () => {
         closeSidebar()
-        navigate("/admin/login", { replace: true })
+        onLogout?.()
     }
 
     return (
@@ -188,13 +184,13 @@ const AdminSidebar = ({
                             AD
                         </div>
 
-                        <div className={`${collapsed ? "lg:hidden" : ""}`}>
+                        <div className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
                             <p className="text-sm font-semibold text-[#173052]">
                                 Administrator
                             </p>
 
-                            <p className="text-xs text-slate-500">
-                                Admin account
+                            <p className="truncate text-xs text-slate-500">
+                                {admin?.email || "Admin account"}
                             </p>
                         </div>
                     </div>

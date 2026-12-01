@@ -1,15 +1,11 @@
-
 import { useMemo, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 
+import { adminApi } from "../../services/foundationApi"
 import ApplicationsHeader from "../components/applications/ApplicationsHeader"
 import ApplicationStats from "../components/applications/ApplicationStats"
 import ApplicationFilters from "../components/applications/ApplicationFilters"
 import ApplicationsTable from "../components/applications/ApplicationsTable"
-
-import {
-  applicationsData,
-  applicationProgrammes,
-} from "../data/applicationsData"
 
 const PAGE_SIZE = 10
 
@@ -21,88 +17,67 @@ const ApplicationsPage = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(PAGE_SIZE)
 
-  const filteredApplications = useMemo(() => {
+  const { data: progData } = useQuery({
+    queryKey: ["admin", "programmes", { limit: 100 }],
+    queryFn: () => adminApi.getProgrammes({ limit: 100 }),
+  })
+
+  const { data, isPending } = useQuery({
+    queryKey: [
+      "admin",
+      "applications",
+      { search, status, programmeSlug: programme, page: currentPage, limit: pageSize },
+    ],
+    queryFn: () =>
+      adminApi.getApplications({
+        search: search.trim() || undefined,
+        status,
+        programmeSlug: programme,
+        page: currentPage,
+        limit: pageSize,
+      }),
+  })
+
+  const applications = useMemo(() => {
+    const list = data?.applications || []
+    if (dateRange === "all") return list
+
     const now = new Date()
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
-    return applicationsData.filter((application) => {
-      const searchValue = search.trim().toLowerCase()
+    return list.filter((application) => {
+      const submittedDate = new Date(application.submittedAt)
+      if (Number.isNaN(submittedDate.getTime())) return false
 
-      const matchesSearch =
-        !searchValue ||
-        application.applicantName?.toLowerCase().includes(searchValue) ||
-        application.email?.toLowerCase().includes(searchValue) ||
-        application.applicationId?.toLowerCase().includes(searchValue)
-
-      const matchesStatus =
-        status === "all" || application.status === status
-
-      const matchesProgramme =
-        programme === "all" || application.programmeSlug === programme
-
-      let matchesDate = true
-
-      if (dateRange !== "all") {
-        const submittedDate = new Date(application.submittedAt)
-
-        if (Number.isNaN(submittedDate.getTime())) {
-          matchesDate = false
-        } else {
-          const startOfToday = new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            now.getDate()
-          )
-
-          if (dateRange === "today") {
-            matchesDate =
-              submittedDate >= startOfToday &&
-              submittedDate <= now
-          }
-
-          if (dateRange === "last-7-days") {
-            const startDate = new Date(now)
-            startDate.setDate(now.getDate() - 7)
-            matchesDate =
-              submittedDate >= startDate &&
-              submittedDate <= now
-          }
-
-          if (dateRange === "last-30-days") {
-            const startDate = new Date(now)
-            startDate.setDate(now.getDate() - 30)
-            matchesDate =
-              submittedDate >= startDate &&
-              submittedDate <= now
-          }
-
-          if (dateRange === "this-month") {
-            matchesDate =
-              submittedDate.getMonth() === now.getMonth() &&
-              submittedDate.getFullYear() === now.getFullYear()
-          }
-        }
+      if (dateRange === "today") {
+        return submittedDate >= startOfToday && submittedDate <= now
       }
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesProgramme &&
-        matchesDate
-      )
+      if (dateRange === "last-7-days") {
+        const startDate = new Date(now)
+        startDate.setDate(now.getDate() - 7)
+        return submittedDate >= startDate && submittedDate <= now
+      }
+      if (dateRange === "last-30-days") {
+        const startDate = new Date(now)
+        startDate.setDate(now.getDate() - 30)
+        return submittedDate >= startDate && submittedDate <= now
+      }
+      if (dateRange === "this-month") {
+        return (
+          submittedDate.getMonth() === now.getMonth() &&
+          submittedDate.getFullYear() === now.getFullYear()
+        )
+      }
+      return true
     })
-  }, [search, status, programme, dateRange])
+  }, [data?.applications, dateRange])
 
-  const totalItems = filteredApplications.length
-  const totalPages = Math.ceil(totalItems / pageSize)
-
-  const paginatedApplications = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize
-
-    return filteredApplications.slice(
-      startIndex,
-      startIndex + pageSize
-    )
-  }, [filteredApplications, currentPage, pageSize])
+  const pagination = data?.pagination || {
+    page: currentPage,
+    limit: pageSize,
+    total: applications.length,
+    totalPages: 1,
+  }
 
   const resetFilters = () => {
     setSearch("")
@@ -113,7 +88,7 @@ const ApplicationsPage = () => {
   }
 
   const handlePageChange = (page) => {
-    setCurrentPage(Math.max(1, Math.min(page, totalPages)))
+    setCurrentPage(Math.max(1, Math.min(page, pagination.totalPages)))
   }
 
   const handlePageSizeChange = (size) => {
@@ -125,7 +100,7 @@ const ApplicationsPage = () => {
     <div className="mx-auto w-full max-w-[1600px] space-y-6">
       <ApplicationsHeader />
 
-      <ApplicationStats applications={applicationsData} />
+      <ApplicationStats stats={data?.stats} applications={applications} />
 
       <ApplicationFilters
         search={search}
@@ -148,19 +123,25 @@ const ApplicationsPage = () => {
           setDateRange(value)
           setCurrentPage(1)
         }}
-        programmes={applicationProgrammes}
+        programmes={progData?.programmes || []}
         onReset={resetFilters}
       />
 
-      <ApplicationsTable
-        applications={paginatedApplications}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
+      {isPending ? (
+        <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-sm text-gray-400 shadow-sm">
+          Loading applications...
+        </div>
+      ) : (
+        <ApplicationsTable
+          applications={applications}
+          currentPage={pagination.page}
+          totalPages={pagination.totalPages}
+          totalItems={dateRange === "all" ? pagination.total : applications.length}
+          pageSize={pagination.limit}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      )}
     </div>
   )
 }

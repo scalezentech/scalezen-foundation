@@ -3,14 +3,32 @@ import {
   FileText,
   Clock3,
   CircleCheck,
-  FileWarning,
+  XCircle,
 } from "lucide-react"
 
-const ApplicationStats = ({ applications = [] }) => {
+const ApplicationStats = ({ stats: serverStats, applications = [] }) => {
+  const total = serverStats?.total ?? applications.length
+  const pending =
+    serverStats !== undefined
+      ? (serverStats.submitted || 0) + (serverStats.underReview || 0)
+      : applications.filter(
+          (application) =>
+            application.status === "submitted" ||
+            application.status === "under-review"
+        ).length
+  const approved =
+    serverStats?.approved ??
+    applications.filter((application) => application.status === "approved")
+      .length
+  const rejected =
+    serverStats?.rejected ??
+    applications.filter((application) => application.status === "rejected")
+      .length
+
   const stats = [
     {
       title: "Total Applications",
-      value: applications.length,
+      value: total,
       description: "Total submitted applications",
       icon: FileText,
       iconBg: "bg-blue-50",
@@ -18,11 +36,7 @@ const ApplicationStats = ({ applications = [] }) => {
     },
     {
       title: "Pending Review",
-      value: applications.filter(
-        (application) =>
-          application.status === "submitted" ||
-          application.status === "under-review"
-      ).length,
+      value: pending,
       description: "Awaiting administrative review",
       icon: Clock3,
       iconBg: "bg-amber-50",
@@ -30,22 +44,17 @@ const ApplicationStats = ({ applications = [] }) => {
     },
     {
       title: "Approved",
-      value: applications.filter(
-        (application) => application.status === "approved"
-      ).length,
+      value: approved,
       description: "Applications approved",
       icon: CircleCheck,
       iconBg: "bg-emerald-50",
       iconColor: "text-emerald-600",
     },
     {
-      title: "Action Required",
-      value: applications.filter(
-        (application) =>
-          application.status === "documents-required"
-      ).length,
-      description: "Require additional documents",
-      icon: FileWarning,
+      title: "Rejected",
+      value: rejected,
+      description: "Applications not approved",
+      icon: XCircle,
       iconBg: "bg-rose-50",
       iconColor: "text-rose-600",
     },

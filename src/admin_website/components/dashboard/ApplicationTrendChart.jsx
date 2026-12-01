@@ -1,17 +1,15 @@
 
 import { useState } from "react"
 import { TrendingUp } from "lucide-react"
-import { applicationTrend } from "../../data/dashboardData"
 
-const ApplicationTrendChart = () => {
+const ApplicationTrendChart = ({ trend = [] }) => {
   const [period, setPeriod] = useState("This Year")
 
   const visibleData =
-    period === "Last 6 Months"
-      ? applicationTrend.slice(-6)
-      : applicationTrend
+    period === "Last 6 Months" ? trend.slice(-6) : trend
 
   const maxValue = Math.max(
+    1,
     ...visibleData.map((item) => item.applications)
   )
 
@@ -55,39 +53,45 @@ const ApplicationTrendChart = () => {
 
         <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#E4F0EF] px-2.5 py-1 text-xs font-semibold text-[#154E56]">
           <TrendingUp size={13} />
-          Demo data
+          Live data
         </span>
       </div>
 
       {/* Chart */}
       <div className="mt-8">
-        <div className="flex h-52 items-end gap-2 sm:gap-4">
-          {visibleData.map((item) => {
-            const height = Math.max(
-              (item.applications / maxValue) * 100,
-              5
-            )
+        {visibleData.length === 0 ? (
+          <div className="flex h-52 items-center justify-center rounded-xl border border-dashed border-slate-200 text-sm text-slate-400">
+            No submissions recorded yet
+          </div>
+        ) : (
+          <div className="flex h-52 items-end gap-2 sm:gap-4">
+            {visibleData.map((item) => {
+              const height = Math.max(
+                (item.applications / maxValue) * 100,
+                5
+              )
 
-            return (
-              <div
-                key={item.month}
-                className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-              >
-                <div className="relative flex h-full w-full items-end justify-center">
-                  <div
-                    title={`${item.applications} applications`}
-                    style={{ height: `${height}%` }}
-                    className="w-full max-w-8 rounded-t-md bg-[#B7D5D0] transition-all duration-300 group-hover:bg-[#154E56]"
-                  />
+              return (
+                <div
+                  key={item.month}
+                  className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                >
+                  <div className="relative flex h-full w-full items-end justify-center">
+                    <div
+                      title={`${item.applications} applications`}
+                      style={{ height: `${height}%` }}
+                      className="w-full max-w-8 rounded-t-md bg-[#B7D5D0] transition-all duration-300 group-hover:bg-[#154E56]"
+                    />
+                  </div>
+
+                  <span className="text-[10px] font-medium text-slate-400 sm:text-xs">
+                    {item.month}
+                  </span>
                 </div>
-
-                <span className="text-[10px] font-medium text-slate-400 sm:text-xs">
-                  {item.month}
-                </span>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <div className="mt-5 flex items-center gap-2 border-t border-[#E4ECEB] pt-4">

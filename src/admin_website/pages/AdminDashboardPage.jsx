@@ -1,5 +1,7 @@
 
 
+import { useQuery } from "@tanstack/react-query"
+import { adminApi } from "../../services/foundationApi"
 import DashboardStats from "../components/dashboard/DashboardStats"
 import ApplicationTrendChart from "../components/dashboard/ApplicationTrendChart"
 import RecentApplications from "../components/dashboard/RecentApplications"
@@ -7,6 +9,11 @@ import ProgrammeOverview from "../components/dashboard/ProgrammeOverview"
 import DashboardHeader from "../components/dashboard/DashboardHeader"
 
 const AdminDashboardPage = () => {
+  const { data, isPending } = useQuery({
+    queryKey: ["admin", "dashboard"],
+    queryFn: adminApi.getDashboard,
+  })
+
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-6">
 
@@ -14,19 +21,19 @@ const AdminDashboardPage = () => {
       <DashboardHeader />
 
       {/* Summary Cards */}
-      <DashboardStats />
+      <DashboardStats stats={data?.stats} isLoading={isPending} />
 
       {/* Charts and Programme Overview */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <ApplicationTrendChart />
+          <ApplicationTrendChart trend={data?.applicationTrend || []} />
         </div>
 
-        <ProgrammeOverview />
+        <ProgrammeOverview programmes={data?.programmeOverview || []} />
       </div>
 
       {/* Recent Applications */}
-      <RecentApplications />
+      <RecentApplications applications={data?.recentApplications || []} />
 
     </div>
   )

@@ -15,6 +15,12 @@ const eventConfig = {
     icon: FileText,
     color: "bg-blue-50 text-blue-600",
   },
+  "under-review": {
+    label: "Application Under Review",
+    description: "The application was moved to administrative review.",
+    icon: ClipboardCheck,
+    color: "bg-amber-50 text-amber-600",
+  },
   under_review: {
     label: "Application Under Review",
     description: "The application was moved to administrative review.",
@@ -117,7 +123,7 @@ const ApplicationTimeline = ({ history = [] }) => {
                   </div>
 
                   <p className="mt-1 text-sm text-gray-500">
-                    {event.description || config.description}
+                    {event.note || event.description || config.description}
                   </p>
 
                   {event.performedBy && (

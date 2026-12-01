@@ -33,7 +33,7 @@ const ProgrammeDetailsHeader = ({ programme }) => {
       </div>
 
       <Link
-        to={`/admin/programmes/${programme.slug}/edit`}
+        to={`/admin/programs/${programme.slug}/edit`}
         className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal"
       >
         <Edit size={17} />

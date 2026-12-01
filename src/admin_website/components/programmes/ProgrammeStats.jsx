@@ -6,11 +6,22 @@ import {
   EyeOff,
 } from "lucide-react"
 
-const ProgrammeStats = ({ programmes = [] }) => {
+const ProgrammeStats = ({ summary, programmes = [] }) => {
+  const total = summary?.total ?? programmes.length
+  const active =
+    summary?.active ??
+    programmes.filter((programme) => programme.status === "active").length
+  const published =
+    summary?.published ??
+    programmes.filter((programme) => programme.visibility === "published").length
+  const draft =
+    summary?.draft ??
+    programmes.filter((programme) => programme.visibility === "draft").length
+
   const stats = [
     {
       title: "Total Programmes",
-      value: programmes.length,
+      value: total,
       description: "All listed programmes",
       icon: GraduationCap,
       iconBg: "bg-blue-50",
@@ -18,9 +29,7 @@ const ProgrammeStats = ({ programmes = [] }) => {
     },
     {
       title: "Active Programmes",
-      value: programmes.filter(
-        (programme) => programme.status === "active"
-      ).length,
+      value: active,
       description: "Currently active programmes",
       icon: CircleCheck,
       iconBg: "bg-emerald-50",
@@ -28,9 +37,7 @@ const ProgrammeStats = ({ programmes = [] }) => {
     },
     {
       title: "Published",
-      value: programmes.filter(
-        (programme) => programme.visibility === "published"
-      ).length,
+      value: published,
       description: "Visible on public website",
       icon: Eye,
       iconBg: "bg-teal-50",
@@ -38,9 +45,7 @@ const ProgrammeStats = ({ programmes = [] }) => {
     },
     {
       title: "Drafts",
-      value: programmes.filter(
-        (programme) => programme.visibility === "draft"
-      ).length,
+      value: draft,
       description: "Not visible to public",
       icon: EyeOff,
       iconBg: "bg-amber-50",

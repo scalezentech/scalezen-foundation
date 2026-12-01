@@ -48,16 +48,19 @@ const ContactInformation = ({ formData, onChange }) => {
         <div>
           <label className="mb-2 flex items-center gap-2 text-sm font-medium text-navy">
             <Phone size={15} className="text-gray-400" />
-            Contact Number
+            Contact / WhatsApp Number
           </label>
           <input
             type="tel"
             name="phone"
             value={formData.phone}
             onChange={handleChange}
-            placeholder="Enter contact number"
+            placeholder="e.g. +91 9876543210"
             className={inputClass}
           />
+          <p className="mt-1.5 text-xs text-gray-400">
+            Used for official contact info and WhatsApp partnership redirects.
+          </p>
         </div>
 
         <div className="md:col-span-2">

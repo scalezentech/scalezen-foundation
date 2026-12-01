@@ -46,7 +46,8 @@ const CSRPartnershipsPage = () => {
         id="csr-enquiry"
         type="CSR partnership enquiry"
         title="Discuss a potential CSR collaboration."
-        description="Share a high-level overview of your organisation and area of interest. This frontend demo does not represent CSR eligibility, registration or tax status."
+        description="Share a high-level overview of your organisation and area of interest. Submitting this form will redirect you to WhatsApp with your details."
+        redirectToWhatsApp
         topics={[
           "Education access",
           "Digital learning",

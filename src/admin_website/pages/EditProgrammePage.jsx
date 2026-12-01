@@ -1,13 +1,13 @@
-
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { adminApi } from "../../services/foundationApi"
+import { getApiError } from "../../lib/api"
 import ProgrammeFormHeader from "../components/programmes/form/ProgrammeFormHeader"
 import ProgrammeBasicInformation from "../components/programmes/form/ProgrammeBasicInformation"
 import ProgrammeContent from "../components/programmes/form/ProgrammeContent"
 import ProgrammePublishingSettings from "../components/programmes/form/ProgrammePublishingSettings"
-
-import { programmesData } from "../data/programmesData"
 
 const generateSlug = (value) => {
   return value
@@ -17,51 +17,40 @@ const generateSlug = (value) => {
     .replace(/^-|-$/g, "")
 }
 
-const EditProgrammePage = () => {
-  const { programmeSlug } = useParams()
+const EditProgrammeForm = ({ programme }) => {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
-  const programme = programmesData.find(
-    (item) => item.slug === programmeSlug
-  )
-
-  const [formData, setFormData] = useState(() => {
-    if (!programme) return null
-
-    return {
-      name: programme.name || "",
-      slug: programme.slug || "",
-      category: programme.category || "",
-      description: programme.description || "",
-      overview: programme.overview || "",
-      status: programme.status || "active",
-      visibility: programme.visibility || "draft",
-    }
+  const [formData, setFormData] = useState({
+    name: programme.name || "",
+    slug: programme.slug || "",
+    category: programme.category || "",
+    description: programme.description || "",
+    overview: programme.overview || "",
+    status: programme.status || "active",
+    visibility: programme.visibility || "draft",
   })
 
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false)
+  const [errorMsg, setErrorMsg] = useState("")
 
-  if (!programme || !formData) {
-    return (
-      <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-sm">
-        <h2 className="text-lg font-semibold text-navy">
-          Programme not found
-        </h2>
-        <p className="mt-2 text-sm text-gray-500">
-          The programme you're trying to edit does not exist.
-        </p>
-        <button
-          onClick={() => navigate("/admin/programs")}
-          className="mt-5 rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-dark-teal"
-        >
-          Back to Programmes
-        </button>
-      </div>
-    )
-  }
+  const updateMutation = useMutation({
+    mutationFn: adminApi.updateProgramme,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "programmes"] })
+      queryClient.invalidateQueries({ queryKey: ["admin", "programme", programme.slug] })
+      queryClient.invalidateQueries({ queryKey: ["public", "programmes"] })
+      queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+      navigate("/admin/programs")
+    },
+    onError: (err) => {
+      setErrorMsg(getApiError(err, "Failed to update programme."))
+    },
+  })
 
   const handleChange = (event) => {
     const { name, value } = event.target
+    setErrorMsg("")
 
     if (name === "slug") {
       setSlugManuallyEdited(true)
@@ -78,44 +67,40 @@ const EditProgrammePage = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault()
+    setErrorMsg("")
 
     const name = formData.name.trim()
     const slug = generateSlug(formData.slug)
 
     if (!name || !slug || !formData.category || !formData.description.trim()) {
+      setErrorMsg("Please fill in all required programme fields.")
       return
     }
 
-    const slugExists = programmesData.some(
-      (item) => item.slug === slug && item.id !== programme.id
-    )
-
-    if (slugExists) {
-      alert("Another programme already uses this URL slug.")
-      return
-    }
-
-    const programmeIndex = programmesData.findIndex(
-      (item) => item.id === programme.id
-    )
-
-    if (programmeIndex === -1) return
-
-    programmesData[programmeIndex] = {
-      ...programmesData[programmeIndex],
-      ...formData,
-      name,
-      slug,
-      description: formData.description.trim(),
-      overview: formData.overview.trim(),
-    }
-
-    navigate("/admin/programs")
+    updateMutation.mutate({
+      slug: programme.slug,
+      payload: {
+        ...formData,
+        name,
+        slug,
+        description: formData.description.trim(),
+        overview: formData.overview.trim(),
+      },
+    })
   }
 
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-6">
       <ProgrammeFormHeader isEditing />
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       <form
         id="programme-form"
@@ -148,14 +133,55 @@ const EditProgrammePage = () => {
 
           <button
             type="submit"
-            className="rounded-xl bg-teal px-6 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal"
+            disabled={updateMutation.isPending}
+            className="rounded-xl bg-teal px-6 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal disabled:opacity-60"
           >
-            Save Changes
+            {updateMutation.isPending ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>
     </div>
   )
+}
+
+const EditProgrammePage = () => {
+  const { programmeSlug } = useParams()
+  const navigate = useNavigate()
+
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["admin", "programme", programmeSlug],
+    queryFn: () => adminApi.getProgramme(programmeSlug),
+    enabled: Boolean(programmeSlug),
+  })
+
+  if (isPending) {
+    return (
+      <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-sm text-gray-400 shadow-sm">
+        Loading programme...
+      </div>
+    )
+  }
+
+  if (isError || !data?.programme) {
+    return (
+      <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center shadow-sm">
+        <h2 className="text-lg font-semibold text-navy">
+          Programme not found
+        </h2>
+        <p className="mt-2 text-sm text-gray-500">
+          The programme you&apos;re trying to edit does not exist.
+        </p>
+        <button
+          onClick={() => navigate("/admin/programs")}
+          className="mt-5 rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-dark-teal"
+        >
+          Back to Programmes
+        </button>
+      </div>
+    )
+  }
+
+  return <EditProgrammeForm key={data.programme.id} programme={data.programme} />
 }
 
 export default EditProgrammePage

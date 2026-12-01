@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,17 +8,36 @@ import {
   CheckCircle2,
   GraduationCap,
 } from "lucide-react";
-import { programs } from "../data/portalData";
+import { publicApi } from "../../services/foundationApi";
+import { normalizePublicProgramme } from "../data/portalData";
 import InquiryForm from "../components/portal/InquiryForm";
+
 const ProgramDetailPage = () => {
   const { slug } = useParams();
-  const program = programs.find((item) => item.slug === slug);
+
+  const { data: rawProgram, isPending } = useQuery({
+    queryKey: ["public", "programme", slug],
+    queryFn: () => publicApi.getProgramme(slug),
+    enabled: Boolean(slug),
+  });
+
+  const program = normalizePublicProgramme(rawProgram);
+
   useEffect(() => {
     document.title = program
       ? `${program.title} | ScaleZen Foundation`
       : "Programme Not Found | ScaleZen Foundation";
   }, [program]);
-  if (!program)
+
+  if (isPending) {
+    return (
+      <div className="px-6 py-24 text-center text-sm text-slate-500">
+        Loading programme details...
+      </div>
+    );
+  }
+
+  if (!program) {
     return (
       <div className="px-6 py-24 text-center">
         <h1 className="text-3xl font-bold text-navy">Programme not found</h1>
@@ -26,6 +46,8 @@ const ProgramDetailPage = () => {
         </Link>
       </div>
     );
+  }
+
   return (
     <>
       <section className="bg-off-white px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-24">
@@ -52,7 +74,7 @@ const ProgramDetailPage = () => {
                   to={`/apply/${program.slug}`}
                   className="inline-flex items-center gap-2 rounded-xl bg-teal px-6 py-3 font-semibold text-white hover:bg-dark-teal"
                 >
-                  Start demo application <ArrowRight size={17} />
+                  Apply now <ArrowRight size={17} />
                 </Link>
                 <Link
                   to="/track-application"
@@ -62,8 +84,8 @@ const ProgramDetailPage = () => {
                 </Link>
               </div>
               <p className="mt-4 text-xs leading-6 text-slate-500">
-                The application flow is a frontend demonstration. No programme
-                is currently represented as officially open.
+                Applications are completely free of charge and reviewed based on
+                programme eligibility and capacity.
               </p>
             </div>
             <div className="rounded-3xl bg-navy p-8 text-white sm:p-10">
@@ -74,7 +96,7 @@ const ProgramDetailPage = () => {
               <p className="mt-2 text-2xl font-bold">{program.audience}</p>
               <div className="mt-7 border-t border-white/15 pt-6">
                 <p className="text-xs font-semibold uppercase tracking-wider text-white/50">
-                  Proposed format
+                  Learning format
                 </p>
                 <p className="mt-2 text-base text-white/90">{program.format}</p>
               </div>
@@ -97,9 +119,9 @@ const ProgramDetailPage = () => {
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-navy">Proposed medium</dt>
+                  <dt className="font-semibold text-navy">Learning medium</dt>
                   <dd className="mt-1 text-slate-600">
-                    {program.medium.join(", ")} — subject to confirmation
+                    {program.medium.join(", ")}
                   </dd>
                 </div>
                 <div>
@@ -116,7 +138,7 @@ const ProgramDetailPage = () => {
                 </div>
                 <div>
                   <dt className="font-semibold text-navy">
-                    Application dates and seats
+                    Application status
                   </dt>
                   <dd className="mt-1 text-slate-600">
                     {program.applicationWindow} · {program.availableSeats}
@@ -145,7 +167,7 @@ const ProgramDetailPage = () => {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-navy">
-                Proposed support areas
+                Support included
               </h2>
               <ul className="mt-6 space-y-4">
                 {program.support.map((item) => (
@@ -163,19 +185,16 @@ const ProgramDetailPage = () => {
               </ul>
             </div>
           </div>
-          <p className="mt-8 rounded-xl bg-light-teal/60 p-5 text-sm leading-7 text-slate-600 ">
-            Final selection criteria—including accepted evidence of financial
-            need, age and residence requirements, seat limits and
-            prioritisation—will be published only after the programme is
-            approved. No income-only automatic rejection or payment requirement
-            is part of this demonstration.
+          <p className="mt-8 rounded-xl bg-light-teal/60 p-5 text-sm leading-7 text-slate-600">
+            All support offered by ScaleZen Foundation is zero-fee. No Aadhaar
+            number or bank details are required during application.
           </p>
         </div>
       </section>
       <InquiryForm
         type={`Programme enquiry: ${program.title}`}
         title="Have a question about this programme?"
-        description="Send a general enquiry to learn more about the proposed initiative. This is a local frontend demo; it does not contact the Foundation."
+        description="Send an enquiry to learn more about eligibility or support for this programme."
         topics={[
           "Programme information",
           "Eligibility question",

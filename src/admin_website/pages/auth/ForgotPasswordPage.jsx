@@ -1,6 +1,7 @@
 
 import { useState } from "react"
 import { Link } from "react-router-dom"
+import { useMutation } from "@tanstack/react-query"
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,14 +10,32 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import AuthField from "../../components/auth/AuthField"
+import { authApi } from "../../../services/foundationApi"
+import { getApiError } from "../../../lib/api"
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState("")
-  const [submitted, setSubmitted] = useState(false)
+  const [errorMsg, setErrorMsg] = useState("")
+  const [result, setResult] = useState(null)
+
+  const forgotMutation = useMutation({
+    mutationFn: authApi.forgotPassword,
+    onSuccess: (data) => {
+      setErrorMsg("")
+      setResult(data)
+    },
+    onError: (err) => {
+      setErrorMsg(getApiError(err, "Unable to process password reset request."))
+    },
+  })
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setSubmitted(true)
+    if (!email.trim()) {
+      setErrorMsg("Please enter your administrator email.")
+      return
+    }
+    forgotMutation.mutate({ email: email.trim() })
   }
 
   return (
@@ -35,12 +54,11 @@ const ForgotPasswordPage = () => {
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          Enter your administrator username to request assistance with
-          recovering your account.
+          Enter your administrator email to request a password reset.
         </p>
       </div>
 
-      {submitted ? (
+      {result ? (
         <div className="rounded-2xl border border-[#CFE4DC] bg-[#F0F8F5] p-6">
           <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#DCEFE6] text-[#18704D]">
             <CheckCircle2 size={23} />
@@ -51,16 +69,26 @@ const ForgotPasswordPage = () => {
           </h3>
 
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Your password recovery request has been recorded for this
-            demonstration. Contact the system administrator to reset
-            your password.
+            {result.message}
           </p>
+
+          {result.devResetToken && (
+            <div className="mt-4 rounded-xl bg-white p-3 text-xs text-slate-600">
+              <p className="font-semibold text-navy">Dev Reset Link:</p>
+              <Link
+                to={`/admin/reset-password?token=${encodeURIComponent(result.devResetToken)}`}
+                className="mt-1 inline-block font-semibold text-[#154E56] underline"
+              >
+                Continue to Reset Password
+              </Link>
+            </div>
+          )}
 
           <button
             type="button"
             onClick={() => {
-              setSubmitted(false)
-              setUsername("")
+              setResult(null)
+              setEmail("")
             }}
             className="mt-5 text-sm font-semibold text-[#154E56] hover:underline"
           >
@@ -69,19 +97,29 @@ const ForgotPasswordPage = () => {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
+          {errorMsg && (
+            <div className="rounded-xl border border-[#E8D7AD] bg-[#FFF9EB] px-4 py-3 text-sm text-[#76551A]">
+              {errorMsg}
+            </div>
+          )}
+
           <AuthField
             label="Email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setErrorMsg("")
+            }}
             placeholder="Enter your administrator email"
             autoComplete="email"
           />
 
           <button
             type="submit"
-            className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#154E56] px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-[#0E3B42]"
+            disabled={forgotMutation.isPending}
+            className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#154E56] px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-[#0E3B42] disabled:opacity-60"
           >
-            Request Password Reset
+            {forgotMutation.isPending ? "Sending Request..." : "Request Password Reset"}
             <ArrowRight
               size={17}
               className="transition group-hover:translate-x-1"

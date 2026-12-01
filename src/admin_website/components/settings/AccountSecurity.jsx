@@ -1,6 +1,9 @@
 
 import { useState } from "react"
+import { useMutation } from "@tanstack/react-query"
 import { KeyRound, Eye, EyeOff, ShieldCheck } from "lucide-react"
+import { authApi } from "../../../services/foundationApi"
+import { getApiError } from "../../../lib/api"
 
 const AccountSecurity = () => {
   const [showPasswords, setShowPasswords] = useState({
@@ -16,6 +19,24 @@ const AccountSecurity = () => {
   })
 
   const [error, setError] = useState("")
+  const [successMsg, setSuccessMsg] = useState("")
+
+  const changeMutation = useMutation({
+    mutationFn: authApi.changePassword,
+    onSuccess: (data) => {
+      setError("")
+      setSuccessMsg(data?.message || "Password updated successfully.")
+      setPasswords({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      })
+    },
+    onError: (err) => {
+      setSuccessMsg("")
+      setError(getApiError(err, "Unable to update password."))
+    },
+  })
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -26,6 +47,7 @@ const AccountSecurity = () => {
     }))
 
     setError("")
+    setSuccessMsg("")
   }
 
   const toggleVisibility = (field) => {
@@ -37,6 +59,7 @@ const AccountSecurity = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    setSuccessMsg("")
 
     if (Object.values(passwords).some((value) => !value.trim())) {
       setError("Please fill in all password fields.")
@@ -58,7 +81,10 @@ const AccountSecurity = () => {
       return
     }
 
-    setError("Password updates will be available after backend integration.")
+    changeMutation.mutate({
+      currentPassword: passwords.currentPassword,
+      newPassword: passwords.newPassword,
+    })
   }
 
   const fields = [
@@ -152,11 +178,18 @@ const AccountSecurity = () => {
           </p>
         )}
 
+        {successMsg && (
+          <p className="text-sm font-medium text-emerald-700" role="status">
+            {successMsg}
+          </p>
+        )}
+
         <button
           type="submit"
-          className="rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal"
+          disabled={changeMutation.isPending}
+          className="rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal disabled:opacity-60"
         >
-          Update Password
+          {changeMutation.isPending ? "Updating..." : "Update Password"}
         </button>
       </form>
     </section>

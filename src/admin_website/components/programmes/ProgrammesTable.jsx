@@ -5,7 +5,6 @@ import {
   Pencil,
   Trash2,
   GraduationCap,
-  MoreHorizontal,
 } from "lucide-react"
 
 import ProgrammeStatusBadge from "./ProgrammeStatusBadge"

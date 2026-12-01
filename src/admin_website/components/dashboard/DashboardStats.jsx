@@ -4,9 +4,7 @@ import {
   Clock3,
   CircleCheck,
   GraduationCap,
-  TrendingUp,
 } from "lucide-react"
-import { dashboardStats } from "../../data/dashboardData"
 
 const iconMap = {
   applications: FileText,
@@ -15,10 +13,41 @@ const iconMap = {
   programmes: GraduationCap,
 }
 
-const DashboardStats = () => {
+const DashboardStats = ({ stats, isLoading }) => {
+  const cards = [
+    {
+      title: "Total Applications",
+      value: isLoading ? "—" : (stats?.totalApplications ?? 0).toLocaleString("en-IN"),
+      badge: "All submissions",
+      description: "Recorded in database",
+      icon: "applications",
+    },
+    {
+      title: "Pending Reviews",
+      value: isLoading ? "—" : (stats?.pendingReviews ?? 0).toLocaleString("en-IN"),
+      badge: "Submitted / Under review",
+      description: "Require administrative attention",
+      icon: "pending",
+    },
+    {
+      title: "Approved Applications",
+      value: isLoading ? "—" : (stats?.approvedApplications ?? 0).toLocaleString("en-IN"),
+      badge: "Verified",
+      description: "Approved across programmes",
+      icon: "approved",
+    },
+    {
+      title: "Active Programmes",
+      value: isLoading ? "—" : String(stats?.activeProgrammes ?? 0).padStart(2, "0"),
+      badge: `${stats?.publishedProgrammes ?? 0} published`,
+      description: `Of ${stats?.totalProgrammes ?? 0} total listed`,
+      icon: "programmes",
+    },
+  ]
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {dashboardStats.map((stat) => {
+      {cards.map((stat) => {
         const Icon = iconMap[stat.icon]
 
         return (
@@ -43,16 +72,9 @@ const DashboardStats = () => {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {stat.trend === "up" ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                  <TrendingUp size={13} />
-                  {stat.change}
-                </span>
-              ) : (
-                <span className="text-xs font-semibold text-[#154E56]">
-                  {stat.change}
-                </span>
-              )}
+              <span className="text-xs font-semibold text-[#154E56]">
+                {stat.badge}
+              </span>
 
               <span className="text-xs text-slate-400">
                 {stat.description}

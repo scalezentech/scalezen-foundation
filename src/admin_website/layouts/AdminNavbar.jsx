@@ -1,6 +1,6 @@
 
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import {
   ChevronDown,
   LogOut,
@@ -11,17 +11,18 @@ import {
 } from "lucide-react"
 
 const AdminNavbar = ({
+  admin,
   currentPage,
   onOpenSidebar,
   collapsed,
   onToggleSidebar,
+  onLogout,
 }) => {
   const [profileOpen, setProfileOpen] = useState(false)
-  const navigate = useNavigate()
 
   const handleLogout = () => {
     setProfileOpen(false)
-    navigate("/admin/login", { replace: true })
+    onLogout?.()
   }
 
   return (
@@ -84,8 +85,8 @@ const AdminNavbar = ({
                 Administrator
               </p>
 
-              <p className="text-xs text-slate-500">
-                Admin Account
+              <p className="max-w-[160px] truncate text-xs text-slate-500">
+                {admin?.email || "Admin Account"}
               </p>
             </div>
 

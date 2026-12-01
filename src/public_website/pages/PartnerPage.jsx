@@ -55,7 +55,8 @@ const PartnerPage = () => {
       <InquiryForm
         type="Partnership enquiry"
         title="Start a partnership conversation."
-        description="Tell us about your organisation and the kind of collaboration you would like to explore. This is a local frontend demo only."
+        description="Tell us about your organisation and the kind of collaboration you would like to explore. Submitting this form will redirect you to WhatsApp with your details."
+        redirectToWhatsApp
         topics={[
           "School partnership",
           "NGO collaboration",

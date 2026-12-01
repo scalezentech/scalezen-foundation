@@ -1,13 +1,59 @@
 import { useState } from "react";
-import { CheckCircle2, Send } from "lucide-react";
-import { createInquiry } from "../../data/portalData";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { CheckCircle2, MessageCircle, Send } from "lucide-react";
+import { publicApi } from "../../../services/foundationApi";
+import { getApiError } from "../../../lib/api";
 import PortalNotice from "./PortalNotice";
+
+const formatWhatsAppNumber = (rawPhone = "") => {
+  const digits = String(rawPhone).replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    return `91${digits}`;
+  }
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return `91${digits.slice(1)}`;
+  }
+  return digits;
+};
+
+const buildPartnershipWhatsAppUrl = ({
+  targetPhone,
+  type,
+  name,
+  email,
+  phone,
+  topic,
+  message,
+  reference,
+}) => {
+  const waNumber = formatWhatsAppNumber(
+    targetPhone || import.meta.env.VITE_WHATSAPP_NUMBER || "",
+  );
+  const lines = [
+    `Hello ScaleZen Foundation,`,
+    ``,
+    `*${type}*`,
+    reference ? `Reference: ${reference}` : null,
+    `Full Name: ${name}`,
+    `Email: ${email || "Not provided"}`,
+    `Mobile Number: ${phone}`,
+    `Enquiry Type: ${topic}`,
+    `Message: ${message}`,
+  ].filter((line) => line !== null);
+
+  const query = `text=${encodeURIComponent(lines.join("\n"))}`;
+  return waNumber
+    ? `https://wa.me/${waNumber}?${query}`
+    : `https://wa.me/?${query}`;
+};
 
 const InquiryForm = ({
   id,
   title = "Send an enquiry",
   description = "Share a few details and choose the topic that best describes your enquiry.",
   type = "General enquiry",
+  redirectToWhatsApp = false,
   topics = [
     "Student and parent enquiry",
     "Programme information",
@@ -27,14 +73,56 @@ const InquiryForm = ({
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const { data: contactSettings } = useQuery({
+    queryKey: ["public", "settings"],
+    queryFn: publicApi.getSettings,
+    enabled: redirectToWhatsApp,
+  });
+
+  const inquiryMutation = useMutation({
+    mutationFn: publicApi.submitInquiry,
+    onSuccess: (inquiry, submittedPayload) => {
+      setError("");
+
+      if (redirectToWhatsApp) {
+        const whatsappUrl = buildPartnershipWhatsAppUrl({
+          targetPhone: contactSettings?.phone,
+          type,
+          name: submittedPayload.name,
+          email: submittedPayload.email,
+          phone: submittedPayload.phone,
+          topic: submittedPayload.topic,
+          message: submittedPayload.message,
+          reference: inquiry?.reference || inquiry?.id,
+        });
+        setResult({ ...inquiry, whatsappUrl });
+        window.location.assign(whatsappUrl);
+        return;
+      }
+
+      setResult(inquiry);
+    },
+    onError: (err) => {
+      setError(getApiError(err, "Unable to submit enquiry. Please try again."));
+    },
+  });
+
   const submit = (e) => {
     e.preventDefault();
     if (!/^[6-9]\d{9}$/.test(form.phone))
       return setError("Enter a valid 10-digit Indian mobile number.");
     if (!form.consent)
-      return setError("Please confirm that you agree to this demo submission.");
+      return setError("Please confirm the declaration before submitting.");
     setError("");
-    setResult(createInquiry(form, type));
+    inquiryMutation.mutate({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      type,
+      topic: form.topic,
+      message: form.message.trim(),
+    });
   };
   const input =
     "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal focus:ring-4 focus:ring-teal/10";
@@ -58,31 +146,45 @@ const InquiryForm = ({
             <div className="py-8 text-center">
               <CheckCircle2 size={42} className="mx-auto text-emerald-600" />
               <h3 className="mt-4 text-xl font-bold text-navy">
-                Enquiry saved in demo mode
+                Enquiry submitted successfully
               </h3>
               <p className="mt-2 text-sm text-slate-600">
-                Reference: <strong>{result.id}</strong>
+                Reference: <strong>{result.reference || result.id}</strong>
               </p>
               <p className="mt-3 text-xs leading-6 text-slate-500">
-                This information is stored only in this browser. It has not been
-                sent to the Foundation.
+                {result.whatsappUrl
+                  ? "Your enquiry has been recorded and prepared for WhatsApp."
+                  : "Your enquiry has been recorded by ScaleZen Foundation."}
               </p>
-              <button
-                onClick={() => {
-                  setResult(null);
-                  setForm({
-                    name: "",
-                    email: "",
-                    phone: "",
-                    topic: topics[0],
-                    message: "",
-                    consent: false,
-                  });
-                }}
-                className="mt-6 text-sm font-semibold text-teal underline"
-              >
-                Submit another enquiry
-              </button>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+                {result.whatsappUrl && (
+                  <a
+                    href={result.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <MessageCircle size={16} />
+                    Open WhatsApp
+                  </a>
+                )}
+                <button
+                  onClick={() => {
+                    setResult(null);
+                    setForm({
+                      name: "",
+                      email: "",
+                      phone: "",
+                      topic: topics[0],
+                      message: "",
+                      consent: false,
+                    });
+                  }}
+                  className="text-sm font-semibold text-teal underline"
+                >
+                  Submit another enquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-5">
@@ -182,16 +284,30 @@ const InquiryForm = ({
                   onChange={(e) => update("consent", e.target.checked)}
                   className="mt-1 accent-teal"
                 />
-                I understand this is a demonstration form and that my
-                information will remain in this browser only.
+                {redirectToWhatsApp
+                  ? "I confirm I am authorised to submit this partnership enquiry and continue to WhatsApp with these details."
+                  : "I confirm that the information provided above is accurate and consent to submit this enquiry."}
               </label>
               {error && (
                 <p role="alert" className="text-sm text-red-600">
                   {error}
                 </p>
               )}
-              <button className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal px-6 py-3.5 text-sm font-semibold text-white hover:bg-dark-teal sm:w-auto">
-                Save demo enquiry <Send size={16} />
+              <button
+                disabled={inquiryMutation.isPending}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal px-6 py-3.5 text-sm font-semibold text-white hover:bg-dark-teal disabled:opacity-60 sm:w-auto"
+              >
+                {inquiryMutation.isPending ? (
+                  "Submitting..."
+                ) : redirectToWhatsApp ? (
+                  <>
+                    Continue on WhatsApp <MessageCircle size={16} />
+                  </>
+                ) : (
+                  <>
+                    Submit enquiry <Send size={16} />
+                  </>
+                )}
               </button>
             </form>
           )}

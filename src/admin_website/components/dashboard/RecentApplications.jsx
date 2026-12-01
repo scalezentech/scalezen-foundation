@@ -1,18 +1,20 @@
 
 import { Link } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
-import { recentApplications } from "../../data/dashboardData"
+import ApplicationStatusBadge from "../applications/ApplicationStatusBadge"
 
-const statusStyles = {
-  Submitted: "bg-blue-50 text-blue-700",
-  "Under Review": "bg-amber-50 text-amber-700",
-  Approved: "bg-emerald-50 text-emerald-700",
-  Rejected: "bg-red-50 text-red-700",
-  "Documents Required": "bg-orange-50 text-orange-700",
-  Waitlisted: "bg-purple-50 text-purple-700",
+const formatSubmitted = (value) => {
+  if (!value) return "—"
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return "—"
+  return d.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })
 }
 
-const RecentApplications = () => {
+const RecentApplications = ({ applications = [] }) => {
   return (
     <section className="overflow-hidden rounded-2xl border border-[#E4ECEB] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4ECEB] px-5 py-5 sm:px-6">
@@ -47,41 +49,45 @@ const RecentApplications = () => {
           </thead>
 
           <tbody className="divide-y divide-[#EEF2F1]">
-            {recentApplications.map((application) => (
-              <tr
-                key={application.id}
-                className="transition hover:bg-[#FAFCFB]"
-              >
-                <td className="px-6 py-4">
-                  <p className="text-sm font-semibold text-[#173052]">
-                    {application.applicant}
-                  </p>
-
-                  <p className="mt-1 text-xs text-slate-400">
-                    {application.id}
-                  </p>
-                </td>
-
-                <td className="px-6 py-4 text-sm text-slate-600">
-                  {application.programme}
-                </td>
-
-                <td className="px-6 py-4 text-sm text-slate-500">
-                  {application.submitted}
-                </td>
-
-                <td className="px-6 py-4">
-                  <span
-                    className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      statusStyles[application.status] ||
-                      "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {application.status}
-                  </span>
+            {applications.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-6 py-8 text-center text-sm text-slate-400">
+                  No applications submitted yet
                 </td>
               </tr>
-            ))}
+            ) : (
+              applications.map((application) => (
+                <tr
+                  key={application.applicationNumber || application.id}
+                  className="transition hover:bg-[#FAFCFB]"
+                >
+                  <td className="px-6 py-4">
+                    <Link
+                      to={`/admin/applications/${application.slug}`}
+                      className="text-sm font-semibold text-[#173052] hover:text-[#154E56]"
+                    >
+                      {application.applicant}
+                    </Link>
+
+                    <p className="mt-1 text-xs text-slate-400">
+                      {application.applicationNumber || application.id}
+                    </p>
+                  </td>
+
+                  <td className="px-6 py-4 text-sm text-slate-600">
+                    {application.programme}
+                  </td>
+
+                  <td className="px-6 py-4 text-sm text-slate-500">
+                    {formatSubmitted(application.submittedAt)}
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <ApplicationStatusBadge status={application.status} />
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

@@ -132,6 +132,45 @@ export const programs = [
   },
 ];
 
+export const normalizePublicProgramme = (row) => {
+  if (!row) return null;
+  const template =
+    programs.find((p) => p.slug === row.slug) || {};
+
+  return {
+    ...template,
+    id: row.id,
+    slug: row.slug,
+    title: row.name || template.title || "",
+    category: row.category || template.category || "Education",
+    description: row.description || template.description || "",
+    longDescription:
+      row.overview || row.description || template.longDescription || "",
+    audience: template.audience || "School & Junior College Students",
+    classes: template.classes || ["Class 9", "Class 10", "Class 11", "Class 12"],
+    exam: template.exam || row.category || "Educational Support",
+    medium: template.medium || ["English", "Marathi"],
+    locations: template.locations || ["Maharashtra"],
+    syllabus:
+      template.syllabus ||
+      row.overview ||
+      "Published syllabus and learning schedule available upon approval.",
+    applicationWindow: template.applicationWindow || "Open",
+    availableSeats: template.availableSeats || "Subject to capacity",
+    format: template.format || "Guided learning · Practice support",
+    eligibility: template.eligibility || [
+      "Students enrolled in an eligible school or college",
+      "Parent or guardian consent for applicants under 18",
+    ],
+    support: template.support || [
+      "Structured learning guidance",
+      "Practice and assessment materials",
+      "Zero-fee student support",
+    ],
+    status: row.status === "active" ? "Active" : row.status || "Active",
+  };
+};
+
 export const resources = [
   {
     id: "study-planner",

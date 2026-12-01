@@ -1,13 +1,13 @@
-
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
+import { adminApi } from "../../services/foundationApi"
+import { getApiError } from "../../lib/api"
 import ProgrammeFormHeader from "../components/programmes/form/ProgrammeFormHeader"
 import ProgrammeBasicInformation from "../components/programmes/form/ProgrammeBasicInformation"
 import ProgrammeContent from "../components/programmes/form/ProgrammeContent"
 import ProgrammePublishingSettings from "../components/programmes/form/ProgrammePublishingSettings"
-
-import { programmesData } from "../data/programmesData"
 
 const initialFormData = {
   name: "",
@@ -29,12 +29,28 @@ const generateSlug = (value) => {
 
 const AddProgrammePage = () => {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const [formData, setFormData] = useState(initialFormData)
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false)
+  const [errorMsg, setErrorMsg] = useState("")
+
+  const createMutation = useMutation({
+    mutationFn: adminApi.createProgramme,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "programmes"] })
+      queryClient.invalidateQueries({ queryKey: ["public", "programmes"] })
+      queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+      navigate("/admin/programs")
+    },
+    onError: (err) => {
+      setErrorMsg(getApiError(err, "Failed to create programme."))
+    },
+  })
 
   const handleChange = (event) => {
     const { name, value } = event.target
+    setErrorMsg("")
 
     if (name === "slug") {
       setSlugManuallyEdited(true)
@@ -42,10 +58,7 @@ const AddProgrammePage = () => {
 
     setFormData((previous) => ({
       ...previous,
-      [name]:
-        name === "name" && !slugManuallyEdited
-          ? value
-          : value,
+      [name]: value,
       ...(name === "name" && !slugManuallyEdited
         ? { slug: generateSlug(value) }
         : {}),
@@ -54,43 +67,37 @@ const AddProgrammePage = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault()
+    setErrorMsg("")
 
     const name = formData.name.trim()
     const slug = generateSlug(formData.slug)
 
     if (!name || !slug || !formData.category || !formData.description.trim()) {
+      setErrorMsg("Please fill in all required programme fields.")
       return
     }
 
-    const slugExists = programmesData.some(
-      (programme) => programme.slug === slug
-    )
-
-    if (slugExists) {
-      alert("A programme with this URL slug already exists.")
-      return
-    }
-
-    const newProgramme = {
-      id: `programme-${Date.now()}`,
+    createMutation.mutate({
       ...formData,
       name,
       slug,
       description: formData.description.trim(),
       overview: formData.overview.trim(),
-      applicationCount: 0,
-      createdAt: new Date().toISOString(),
-    }
-
-    // Temporary frontend-only record.
-    programmesData.push(newProgramme)
-
-    navigate("/admin/programs")
+    })
   }
 
   return (
     <div className="mx-auto w-full max-w-[1100px] space-y-6">
       <ProgrammeFormHeader />
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       <form
         id="programme-form"
@@ -123,9 +130,10 @@ const AddProgrammePage = () => {
 
           <button
             type="submit"
-            className="rounded-xl bg-teal px-6 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal"
+            disabled={createMutation.isPending}
+            className="rounded-xl bg-teal px-6 py-3 text-sm font-semibold text-white transition hover:bg-dark-teal disabled:opacity-60"
           >
-            Create Programme
+            {createMutation.isPending ? "Creating..." : "Create Programme"}
           </button>
         </div>
       </form>

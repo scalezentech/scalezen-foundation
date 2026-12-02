@@ -65,10 +65,7 @@ const App = () => {
           <Route path="/impact" element={<ImpactPage />} />
           <Route path="/get-involved" element={<GetInvolvedPage />} />
           <Route path="/school-nomination" element={<SchoolNominationPage />} />
-          <Route
-            path="/volunteer-registration"
-            element={<VolunteerRegistrationPage />}
-          />
+          <Route path="/volunteer-registration" element={<VolunteerRegistrationPage />} />
           <Route path="/resources" element={<ResourcesPage />} />
           <Route path="/exam-calendar" element={<ExamCalendarPage />} />
           <Route path="/updates" element={<UpdatesPage />} />

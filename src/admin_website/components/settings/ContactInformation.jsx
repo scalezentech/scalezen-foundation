@@ -77,21 +77,6 @@ const ContactInformation = ({ formData, onChange }) => {
             className={`${inputClass} resize-none`}
           />
         </div>
-
-        <div className="md:col-span-2">
-          <label className="mb-2 flex items-center gap-2 text-sm font-medium text-navy">
-            <Globe size={15} className="text-gray-400" />
-            Website URL
-          </label>
-          <input
-            type="url"
-            name="website"
-            value={formData.website}
-            onChange={handleChange}
-            placeholder="https://example.org"
-            className={inputClass}
-          />
-        </div>
       </div>
     </section>
   )

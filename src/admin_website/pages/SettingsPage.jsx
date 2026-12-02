@@ -15,7 +15,6 @@ const ContactSettingsForm = ({ initialData }) => {
     email: initialData?.email || "",
     phone: initialData?.phone || "",
     address: initialData?.address || "",
-    website: initialData?.website || "",
   })
   const [message, setMessage] = useState("")
 

@@ -16,7 +16,7 @@ import { getApiError } from "../../../lib/api"
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams()
-  const [token, setToken] = useState(searchParams.get("token") || "")
+  const token = (searchParams.get("token") || "").trim()
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [message, setMessage] = useState("")
@@ -36,8 +36,8 @@ const ResetPasswordPage = () => {
     e.preventDefault()
     setMessage("")
 
-    if (!token.trim()) {
-      setMessage("Reset token is required.")
+    if (!token) {
+      setMessage("Invalid or missing reset link. Please request a new password reset.")
       return
     }
 
@@ -51,7 +51,7 @@ const ResetPasswordPage = () => {
       return
     }
 
-    resetMutation.mutate({ token: token.trim(), password })
+    resetMutation.mutate({ token, password })
   }
 
   return (
@@ -101,18 +101,24 @@ const ResetPasswordPage = () => {
             <ArrowRight size={16} />
           </Link>
         </div>
+      ) : !token ? (
+        <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50/70 p-5">
+          <h3 className="text-base font-semibold text-navy">
+            Reset link is missing or invalid
+          </h3>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Please open the password reset link sent to your email, or request a new reset link.
+          </p>
+          <Link
+            to="/admin/forgot-password"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-teal hover:text-dark-teal"
+          >
+            Request new reset link
+            <ArrowRight size={16} />
+          </Link>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            <AuthField
-              label="Reset Token"
-              value={token}
-              onChange={(e) => {
-                setToken(e.target.value)
-                setMessage("")
-              }}
-              placeholder="Paste your reset token"
-            />
-
             <AuthField
               label="New Password"
               type="password"

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Globe, Info, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Info, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { publicApi } from "../../../../services/foundationApi";
 
 const ContactInformationSection = () => {
@@ -8,8 +8,7 @@ const ContactInformationSection = () => {
     queryFn: publicApi.getSettings,
   });
 
-  const hasDetails =
-    contact?.email || contact?.phone || contact?.address || contact?.website;
+  const hasDetails = contact?.email || contact?.phone || contact?.address;
 
   return (
     <section className="bg-white px-4 py-14 sm:px-6 lg:px-8">
@@ -28,32 +27,29 @@ const ContactInformationSection = () => {
                 {contact.email && (
                   <p className="flex items-center gap-2.5 text-sm text-slate-700">
                     <Mail size={16} className="shrink-0 text-teal" />
-                    <span>{contact.email}</span>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="break-all text-navy underline decoration-teal/40 underline-offset-2 hover:text-teal"
+                    >
+                      {contact.email}
+                    </a>
                   </p>
                 )}
                 {contact.phone && (
                   <p className="flex items-center gap-2.5 text-sm text-slate-700">
                     <Phone size={16} className="shrink-0 text-teal" />
-                    <span>{contact.phone}</span>
+                    <a
+                      href={`tel:${contact.phone.replace(/\s+/g, "")}`}
+                      className="text-navy underline decoration-teal/40 underline-offset-2 hover:text-teal"
+                    >
+                      {contact.phone}
+                    </a>
                   </p>
                 )}
                 {contact.address && (
-                  <p className="flex items-start gap-2.5 text-sm text-slate-700">
+                  <p className="flex items-start gap-2.5 text-sm text-slate-700 sm:col-span-2">
                     <MapPin size={16} className="mt-0.5 shrink-0 text-teal" />
                     <span>{contact.address}</span>
-                  </p>
-                )}
-                {contact.website && (
-                  <p className="flex items-center gap-2.5 text-sm text-slate-700">
-                    <Globe size={16} className="shrink-0 text-teal" />
-                    <a
-                      href={contact.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-teal underline"
-                    >
-                      {contact.website}
-                    </a>
                   </p>
                 )}
               </div>

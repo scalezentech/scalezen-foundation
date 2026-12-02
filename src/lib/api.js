@@ -16,6 +16,10 @@ export const getApiError = (
   error,
   fallback = "Something went wrong. Please try again.",
 ) => {
+  const status = error?.response?.status;
+  if (status && status >= 500) {
+    return fallback;
+  }
   return error?.response?.data?.message || error?.message || fallback;
 };
 

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import AuthField from "../../components/auth/AuthField"
+import AuthErrorPopup from "../../components/auth/AuthErrorPopup"
 import { authApi } from "../../../services/foundationApi"
 import { getApiError } from "../../../lib/api"
 
@@ -40,6 +41,11 @@ const ForgotPasswordPage = () => {
 
   return (
     <div>
+      <AuthErrorPopup
+        title="Request failed"
+        message={errorMsg}
+        onClose={() => setErrorMsg("")}
+      />
       <div className="mb-8">
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E4F0EF] text-[#154E56]">
           <KeyRound size={22} />
@@ -97,12 +103,6 @@ const ForgotPasswordPage = () => {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
-          {errorMsg && (
-            <div className="rounded-xl border border-[#E8D7AD] bg-[#FFF9EB] px-4 py-3 text-sm text-[#76551A]">
-              {errorMsg}
-            </div>
-          )}
-
           <AuthField
             label="Email"
             value={email}

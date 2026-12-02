@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import AuthField from "../../components/auth/AuthField"
+import AuthErrorPopup from "../../components/auth/AuthErrorPopup"
 import { authApi } from "../../../services/foundationApi"
 import { getApiError } from "../../../lib/api"
 
@@ -55,6 +56,11 @@ const ResetPasswordPage = () => {
 
   return (
     <div className="w-full">
+      <AuthErrorPopup
+        title="Reset failed"
+        message={message}
+        onClose={() => setMessage("")}
+      />
       <div className="">
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-light-teal text-teal">
           <KeyRound size={21} />
@@ -96,14 +102,7 @@ const ResetPasswordPage = () => {
           </Link>
         </div>
       ) : (
-        <>
-          {message && (
-            <div className="mb-4 rounded-xl border border-[#E8D7AD] bg-[#FFF9EB] px-4 py-3 text-sm leading-5 text-[#76551A]">
-              {message}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <AuthField
               label="Reset Token"
               value={token}
@@ -144,16 +143,16 @@ const ResetPasswordPage = () => {
 
             <button
               type="submit"
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-dark-teal"
+              disabled={resetMutation.isPending}
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal px-5 text-sm font-semibold text-white shadow-lg shadow-[#154E56]/15 transition hover:-translate-y-0.5 hover:bg-dark-teal disabled:opacity-60"
             >
-              Reset Password
+              {resetMutation.isPending ? "Resetting..." : "Reset Password"}
               <ArrowRight
                 size={17}
                 className="transition group-hover:translate-x-1"
               />
             </button>
           </form>
-        </>
       )}
 
       <div className="mt-5 flex items-start gap-3 border-t border-teal/30 pt-4">

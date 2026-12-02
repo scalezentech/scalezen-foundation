@@ -129,3 +129,12 @@
 .admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: #154e56;
 }
+
+@keyframes popup-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}

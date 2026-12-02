@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react"
 import AuthField from "../../components/auth/AuthField"
+import AuthErrorPopup from "../../components/auth/AuthErrorPopup"
 import { authApi } from "../../../services/foundationApi"
 import { getApiError } from "../../../lib/api"
 
@@ -39,6 +40,11 @@ const AdminLoginPage = () => {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col justify-center">
+      <AuthErrorPopup
+        title="Sign in failed"
+        message={message}
+        onClose={() => setMessage("")}
+      />
       <div className="">
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-light-teal text-teal">
           <LockKeyhole size={22} />
@@ -57,13 +63,7 @@ const AdminLoginPage = () => {
         </p>
       </div>
 
-      {message && (
-        <div className="mb-5 rounded-xl border border-[#E8D7AD] bg-[#FFF9EB] px-4 py-3 text-sm leading-6 text-[#76551A]">
-          {message}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <AuthField
           label="Email"
           value={email}
